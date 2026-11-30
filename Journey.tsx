@@ -1,63 +1,364 @@
-import {lazy,Suspense,useEffect,useRef,useState} from 'react'
-import type {ReactNode,FormEvent} from 'react'
-import {getFunerals,getMemorial,newDraft,saveDraft,complete,visit,getTabs,closeTab,elegy,coffins,causes,allowed,prices,packageNames,addOns,storageUnavailable} from './data'
-import type {Funeral,CoffinId,PackageId,AgeUnit,FuneralStatus} from './data'
-import './journey.css'
-const Scene=lazy(()=>import('./Scene'))
-const go=(route:string)=>{location.hash=route}
-const date=(v:string)=>new Date(v).toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'})
-function preference(){try{return JSON.parse(localStorage.getItem('tabituary:v1:preferences')||'{}')||{}}catch{return {}}}
-function Stage({kind,f,progress,onInspect}:{kind:'coffin'|'ceremony'|'cemetery'|'heaven'|'hell';f?:Funeral;progress?:number;onInspect?:()=>void}){
- const p=preference()
- return <div className={'j-scene j-scene-'+kind}><Suspense fallback={<span className="j-mono">Preparing the chamber…</span>}><Scene kind={kind} coffinId={f?.coffinId} title={f?.title} progress={progress} reducedMotion={p.reducedMotion??matchMedia('(prefers-reduced-motion: reduce)').matches} quality={p.qualityMode} onInspect={onInspect}/></Suspense></div>
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import type { ReactNode, FormEvent } from 'react';
+import {
+  getFunerals,
+  getMemorial,
+  newDraft,
+  saveDraft,
+  complete,
+  visit,
+  getTabs,
+  closeTab,
+  elegy,
+  coffins,
+  causes,
+  allowed,
+  prices,
+  packageNames,
+  addOns,
+  storageUnavailable,
+} from './data';
+import type { Funeral, CoffinId, PackageId, AgeUnit, FuneralStatus } from './data';
+import Scene from './Scene';
+import './journey.css';
+
+const go = (route: string) => {
+  location.hash = route;
+};
+const date = (v: string) =>
+  new Date(v).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' });
+
+const steps = ['Identify the Departed', 'Funeral Package', 'Coffin Selection', 'Final Arrangements'];
+const progression: FuneralStatus[] = ['draft', 'details entered', 'package selected', 'coffin selected'];
+
+function currentDraft() {
+  const f = getFunerals().filter((r) => !r.isDemo && !['completed', 'cancelled'].includes(r.status)).at(-1) || newDraft();
+  const params = new URLSearchParams(location.hash.split('?')[1]);
+  const tier = params.get('package') as PackageId;
+  if (Object.prototype.hasOwnProperty.call(prices, tier)) {
+    f.packageId = tier;
+    f.coffinId = allowed[tier].includes(f.coffinId) ? f.coffinId : allowed[tier][0];
+    f.addOns = (params.get('addons') || '').split(',').filter((id) => Object.prototype.hasOwnProperty.call(addOns, id));
+    if (f.status !== 'draft') f.status = 'details entered';
+  }
+  return f;
 }
-function Header({label,title,copy}:{label:string;title:string;copy?:string}){return <header className="j-head"><small>{label}</small><h1>{title}</h1>{copy&&<p>{copy}</p>}</header>}
-function Dialog({title,children,close}:{title:string;children:ReactNode;close:()=>void}){
- const ref=useRef<HTMLDialogElement>(null)
- useEffect(()=>{const d=ref.current,target=document.activeElement as HTMLElement;d?.showModal();return()=>{d?.close();target?.focus()}},[])
- return <dialog ref={ref} aria-label={title} onCancel={close} className="j-dialog"><header><h2>{title}</h2><button aria-label="Close dialog" onClick={close}>×</button></header>{children}</dialog>
+
+export function Arrange() {
+  const [f, setF] = useState(currentDraft);
+  const [step, setStep] = useState(() => Math.max(0, Math.min(3, progression.indexOf(f.status))));
+  const [inspect, setInspect] = useState<CoffinId>(f.coffinId);
+  const [notice, setNotice] = useState('');
+  const [sample, setSample] = useState('');
+  const [batch, setBatch] = useState(1);
+  const [narrate, setNarrate] = useState(false);
+  const [momentumRotate, setMomentumRotate] = useState(0);
+
+  const tabs = getTabs().filter((t) => t.status === 'active');
+  const patch = (changes: Partial<Funeral>) => {
+    const next = { ...f, ...changes };
+    saveDraft(next);
+    setF(next);
+  };
+  const amount = prices[f.packageId] + f.addOns.reduce((sum, id) => sum + (addOns[id]?.[1] || 0), 0);
+
+  function selectSample(id: string) {
+    const tab = tabs.find((t) => t.id === id);
+    if (!tab) return;
+    closeTab(id, f.id);
+    patch({
+      title: tab.title,
+      ageUnit: 'days',
+      ageValue: tab.simulatedAge,
+      estimatedRamMB: tab.simulatedRamMB,
+      causeOfDeath: causes[2],
+      lastWords: 'I thought you would come back.',
+    });
+    setSample('');
+    setNotice('A digital casualty has been detected and detached onto the ceremonial table.');
+    setMomentumRotate((r) => r + Math.PI / 2);
+  }
+
+  function next(e: FormEvent) {
+    e.preventDefault();
+    if (step === 0 && !f.title.trim()) {
+      setNotice('Enter a tab title.');
+      return;
+    }
+    if (step === 2 && !allowed[f.packageId].includes(inspect)) {
+      setNotice('Choose a coffin included in your package.');
+      return;
+    }
+    const values: Partial<Funeral> = { status: progression[step + 1], title: f.title.trim() };
+    if (step === 2) {
+      values.coffinId = inspect;
+      values.eulogy = elegy(f);
+    }
+    patch(values);
+    setStep(step + 1);
+    setNotice('');
+  }
+
+  function start() {
+    const next = {
+      ...f,
+      status: 'ready for ceremony' as const,
+      eulogy: elegy(f),
+      elapsed: 0,
+      batchTitles:
+        f.packageId === 'enterprise'
+          ? Array.from({ length: batch - 1 }, (_, i) => f.title + ' · simulated tab ' + (i + 2))
+          : [],
+    };
+    saveDraft(next);
+    go('ceremony/' + f.id);
+  }
+
+  return (
+    <section className="journey" style={{ position: 'relative' }}>
+      <header className="j-head">
+        <small>The Preparation Chamber · Sacred Registration</small>
+        <h1>Enter the Departed Tab</h1>
+        <p>Register the particulars of a digital companion before eternal loading.</p>
+      </header>
+
+      <nav aria-label="Registration steps" className="j-steps">
+        {steps.map((s, i) => (
+          <button
+            key={s}
+            disabled={i > step}
+            aria-current={i === step ? 'step' : undefined}
+            onClick={() => {
+              setStep(i);
+              setNotice('');
+            }}
+          >
+            <b>0{i + 1}</b>
+            {s}
+          </button>
+        ))}
+      </nav>
+
+      <div className="j-grid">
+        {/* Left: Functional Intake form */}
+        <div className="j-panel">
+          <small>
+            REGISTRAR’S ALTAR · 0{step + 1} / 04
+          </small>
+          <h2>{steps[step]}</h2>
+
+          {step === 0 && (
+            <div className="j-samples">
+              <label>
+                Simulated Browser
+                <select value={sample} onChange={(e) => setSample(e.target.value)}>
+                  <option value="">Select a sample casualty</option>
+                  {tabs.map((t) => (
+                    <option key={t.id} value={t.id}>
+                      {t.title} ({t.simulatedAge}d · {t.simulatedRamMB}MB)
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <button type="button" disabled={!sample} onClick={() => selectSample(sample)}>
+                × Close Sample Tab (Cmd+W)
+              </button>
+            </div>
+          )}
+
+          <form onSubmit={next}>
+            {step === 0 && (
+              <>
+                <label>
+                  Tab Title
+                  <input
+                    required
+                    maxLength={160}
+                    value={f.title}
+                    onChange={(e) => patch({ title: e.target.value })}
+                    placeholder="E.g. Learn Python in 10 Hours"
+                  />
+                </label>
+                <div className="j-fields">
+                  <label>
+                    Age at Departure
+                    <input
+                      type="number"
+                      required
+                      min="0"
+                      value={f.ageValue}
+                      onChange={(e) => patch({ ageValue: e.target.valueAsNumber })}
+                    />
+                  </label>
+                  <label>
+                    Time Unit
+                    <select
+                      value={f.ageUnit}
+                      onChange={(e) => patch({ ageUnit: e.target.value as AgeUnit })}
+                    >
+                      {['minutes', 'hours', 'days', 'years'].map((u) => (
+                        <option key={u}>{u}</option>
+                      ))}
+                    </select>
+                  </label>
+                </div>
+                <label>
+                  Cause of Death
+                  <input
+                    list="j-causes"
+                    required
+                    value={f.causeOfDeath}
+                    onChange={(e) => patch({ causeOfDeath: e.target.value })}
+                  />
+                  <datalist id="j-causes">
+                    {causes.map((c) => (
+                      <option key={c}>{c}</option>
+                    ))}
+                  </datalist>
+                </label>
+                <label>
+                  Estimated RAM (MB)
+                  <input
+                    type="number"
+                    required
+                    min="0"
+                    value={f.estimatedRamMB}
+                    onChange={(e) => patch({ estimatedRamMB: e.target.valueAsNumber })}
+                  />
+                </label>
+                <label>
+                  Last Words (Optional)
+                  <textarea
+                    maxLength={500}
+                    value={f.lastWords}
+                    onChange={(e) => patch({ lastWords: e.target.value })}
+                    placeholder="“I thought you would come back…”"
+                  />
+                </label>
+              </>
+            )}
+
+            {step === 1 && (
+              <>
+                <p>Select your tier. All pricing is fictional for Uselessathon.</p>
+                {(Object.keys(prices) as PackageId[]).map((id) => (
+                  <label className="j-choice" key={id}>
+                    <input
+                      type="radio"
+                      name="tier"
+                      checked={f.packageId === id}
+                      onChange={() => {
+                        patch({ packageId: id, coffinId: allowed[id][0] });
+                        setInspect(allowed[id][0]);
+                      }}
+                    />
+                    <span>
+                      {packageNames[id]}
+                      <small>{allowed[id].map((c) => coffins[c]).join(' · ')}</small>
+                    </span>
+                    <b>₹{prices[id].toLocaleString()}</b>
+                  </label>
+                ))}
+              </>
+            )}
+
+            {step === 2 && (
+              <>
+                <p>Inspect our 4 ceremonial vessels. Package includes {allowed[f.packageId].map((c) => coffins[c]).join(' and ')}.</p>
+                {(Object.keys(coffins) as CoffinId[]).map((c, i) => (
+                  <label className="j-choice" key={c}>
+                    <input
+                      type="radio"
+                      name="material"
+                      checked={inspect === c}
+                      onChange={() => setInspect(c)}
+                    />
+                    <span>
+                      {coffins[c]}
+                      <small>
+                        {
+                          ['Budget Closure', 'Traditional Departure', 'Executive Afterlife', 'Scalable Bereavement Infrastructure'][i]
+                        }
+                      </small>
+                    </span>
+                    <i>{allowed[f.packageId].includes(c) ? 'Included' : 'Exhibit'}</i>
+                  </label>
+                ))}
+              </>
+            )}
+
+            {step < 3 && (
+              <div className="j-actions">
+                {step > 0 && (
+                  <button type="button" onClick={() => setStep(step - 1)}>
+                    Back
+                  </button>
+                )}
+                <button className="j-primary" type="submit">
+                  {step === 0 ? 'Choose Package' : step === 1 ? 'Inspect Coffins' : 'Prepare Eulogy'} →
+                </button>
+              </div>
+            )}
+          </form>
+
+          {step === 3 && (
+            <>
+              <h3>{f.title}</h3>
+              <p>
+                {f.ageValue} {f.ageUnit} · {coffins[f.coffinId]} casket · {packageNames[f.packageId]} · ₹
+                {amount.toLocaleString()} fictional total
+              </p>
+              <label style={{ display: 'block', margin: '1rem 0 0.5rem', fontSize: '0.85rem', color: 'var(--stone)' }}>
+                Eulogy Tone
+                <select
+                  value={f.tone}
+                  onChange={(e) => patch({ tone: e.target.value, eulogy: elegy({ ...f, tone: e.target.value }) })}
+                  style={{ display: 'block', width: '100%', marginTop: '0.3rem' }}
+                >
+                  {['Emotional', 'Corporate', 'Shakespearean-inspired', 'Developer', 'Overdramatic'].map((t) => (
+                    <option key={t}>{t}</option>
+                  ))}
+                </select>
+              </label>
+              <blockquote style={{ fontFamily: 'var(--font-editorial)', fontStyle: 'italic', margin: '1rem 0', color: 'var(--gold-bright)' }}>
+                "{elegy(f)}"
+              </blockquote>
+              <button className="j-primary" onClick={start} style={{ width: '100%', marginTop: '1.5rem' }}>
+                Proceed to Eternal Loading →
+              </button>
+            </>
+          )}
+
+          {notice && <p role="status" style={{ marginTop: '1rem', color: 'var(--gold-bright)', fontSize: '0.85rem' }}>{notice}</p>}
+        </div>
+
+        {/* Right: Interactive 3D Altar Preview with Spring Click Momentum */}
+        <aside className="j-preview">
+          <div style={{ height: '380px', position: 'relative' }}>
+            <Scene
+              kind="coffin"
+              coffinId={step === 2 ? inspect : f.coffinId}
+              title={f.title || 'Tab Preview'}
+              rotation={momentumRotate}
+            />
+          </div>
+          <div className="j-caption">
+            <div>
+              <small>CEREMONIAL ALTAR PREVIEW</small>
+              <h3>{coffins[step === 2 ? inspect : f.coffinId]} Casket</h3>
+            </div>
+            <button
+              className="control-btn"
+              onClick={() => setMomentumRotate((r) => r + Math.PI / 4)}
+              title="Click momentum rotation"
+            >
+              Rotate 45°
+            </button>
+          </div>
+        </aside>
+      </div>
+    </section>
+  );
 }
-function Certificate({f}:{f:Funeral}){
- return <article className="j-paper"><small>TABITUARY™ · OFFICE OF THE REGISTRAR</small><h2>Certificate of Digital Death</h2><p>This certifies the departure of</p><h3>{f.title}</h3><p>After {f.ageValue} {f.ageUnit} of service, this tab departed due to {f.causeOfDeath.toLowerCase()}, releasing an estimated {f.estimatedRamMB} MB.</p><blockquote>“{f.lastWords||'May my cache be preserved.'}”</blockquote><p>{date(f.completedAt||f.createdAt)}</p><div className="j-seal" aria-hidden="true">T</div><i>A. Cache, Registrar</i><small>{f.graveId}</small></article>
-}
-function Speech({text}:{text:string}){
- const [voices,setVoices]=useState<SpeechSynthesisVoice[]>([]),[voice,setVoice]=useState(''),[message,setMessage]=useState('')
- useEffect(()=>{const synth=window.speechSynthesis;if(!synth)return;const update=()=>setVoices(synth.getVoices());update();synth.addEventListener('voiceschanged',update);return()=>{synth.cancel();synth.removeEventListener('voiceschanged',update)}},[])
- if(!('speechSynthesis'in window))return <p>Written eulogy available. This browser has no narrator.</p>
- return <details><summary>Narration controls</summary><label>Voice<select value={voice} onChange={e=>setVoice(e.target.value)}><option value="">System voice</option>{voices.map(v=><option key={v.voiceURI} value={v.voiceURI}>{v.name}</option>)}</select></label><div className="j-actions"><button onClick={()=>{const u=new SpeechSynthesisUtterance(text);u.voice=voices.find(v=>v.voiceURI===voice)||null;u.onerror=()=>setMessage('Narrator unavailable. The written eulogy is available above.');speechSynthesis.cancel();speechSynthesis.speak(u)}}>Read aloud</button><button onClick={()=>speechSynthesis.pause()}>Pause voice</button><button onClick={()=>speechSynthesis.resume()}>Resume voice</button><button onClick={()=>speechSynthesis.cancel()}>Stop voice</button></div><p role="status">{message}</p></details>
-}
-function Copy({value,label='Copy text'}:{value:string;label?:string}){
- const [state,set]=useState('')
- return <><button type="button" onClick={async()=>{try{await navigator.clipboard.writeText(value);set('Copied.')}catch{set('Select the text below to copy it manually.')}}}>{label}</button><span role="status">{state}</span>{state.startsWith('Select')&&<textarea readOnly value={value} onFocus={e=>e.target.select()}/>}</>
-}
-const steps=['Identify the departed','Funeral package','Coffin selection','Final arrangements']
-const progression:FuneralStatus[]=['draft','details entered','package selected','coffin selected']
-function currentDraft(){
- const f=getFunerals().filter(r=>!r.isDemo&&!['completed','cancelled'].includes(r.status)).at(-1)||newDraft()
- const params=new URLSearchParams(location.hash.split('?')[1]),tier=params.get('package') as PackageId
- if(Object.prototype.hasOwnProperty.call(prices,tier)){f.packageId=tier;f.coffinId=allowed[tier].includes(f.coffinId)?f.coffinId:allowed[tier][0];f.addOns=(params.get('addons')||'').split(',').filter(id=>Object.prototype.hasOwnProperty.call(addOns,id));if(f.status!=='draft')f.status='details entered'}
- return f
-}
-export function Arrange(){
- const [f,setF]=useState(currentDraft),[step,setStep]=useState(()=>Math.max(0,Math.min(3,progression.indexOf(f.status)))),[inspect,setInspect]=useState<CoffinId>(f.coffinId),[notice,setNotice]=useState(''),[sample,setSample]=useState(''),[batch,setBatch]=useState(1),[narrate,setNarrate]=useState(false)
- const tabs=getTabs().filter(t=>t.status==='active')
- const patch=(changes:Partial<Funeral>)=>{const next={...f,...changes};saveDraft(next);setF(next)}
- const amount=prices[f.packageId]+f.addOns.reduce((sum,id)=>sum+(addOns[id]?.[1]||0),0)
- const invitation='You are invited to remember '+f.title+' on '+date(f.createdAt)+' at the Chamber of Eternal Loading. '+packageNames[f.packageId]+' service. Every closure deserves closure.'
- function selectSample(id:string){const tab=tabs.find(t=>t.id===id);if(!tab)return;closeTab(id,f.id);patch({title:tab.title,ageUnit:'days',ageValue:tab.simulatedAge,estimatedRamMB:tab.simulatedRamMB,causeOfDeath:causes[2],lastWords:'I thought you would come back.'});setSample('');setNotice('A digital casualty has been detected.')}
- function next(e:FormEvent){e.preventDefault();if(step===0&&!f.title.trim()){setNotice('Enter a tab title.');return}if(step===2&&!allowed[f.packageId].includes(inspect)){setNotice('Choose a coffin included in your package.');return}const values:Partial<Funeral>={status:progression[step+1],title:f.title.trim()};if(step===2){values.coffinId=inspect;values.eulogy=elegy(f)}patch(values);setStep(step+1);setNotice('')}
- function start(){const next={...f,status:'ready for ceremony' as const,eulogy:elegy(f),elapsed:0,batchTitles:f.packageId==='enterprise'?Array.from({length:batch-1},(_,i)=>f.title+' · simulated tab '+(i+2)):[]};saveDraft(next);try{sessionStorage.setItem('tabituary:narrate',String(narrate))}catch{};go('ceremony/'+f.id)}
- const changeInspection=(delta:number)=>{const keys=Object.keys(coffins) as CoffinId[];setInspect(keys[(keys.indexOf(inspect)+delta+keys.length)%keys.length])}
- return <section className="journey"><Header label="Funeral services / Registration" title="The Preparation Chamber" copy="Enter the particulars of a browser tab entrusted to our care."/>
- {['ceremony paused','ceremony running','ready for ceremony'].includes(f.status)&&<div className="j-strip"><span>An unfinished service awaits.</span><button onClick={()=>go('ceremony/'+f.id)}>Return to ceremony →</button></div>}
- <nav aria-label="Registration steps" className="j-steps">{steps.map((s,i)=><button key={s} disabled={i>step} aria-current={i===step?'step':undefined} onClick={()=>{setStep(i);setNotice('')}}><b>0{i+1}</b>{s}</button>)}</nav>
- <div className="j-grid"><div className="j-panel"><small>REGISTRAR’S DESK · 0{step+1} / 04</small><h2>{steps[step]}</h2>
- {step===0&&<div className="j-samples"><label>Simulated browser<select value={sample} onChange={e=>setSample(e.target.value)}><option value="">Select a sample tab</option>{tabs.map(t=><option key={t.id} value={t.id}>{t.title}</option>)}</select></label><button type="button" disabled={!sample} onClick={()=>selectSample(sample)}>× Close sample tab</button></div>}
- <form onSubmit={next}>{step===0&&<><label>Tab title<input required maxLength={160} value={f.title} onChange={e=>patch({title:e.target.value})} placeholder="Name of the departed"/></label><label>URL (optional)<input type="url" value={f.url} onChange={e=>patch({url:e.target.value})} placeholder="https://"/></label><div className="j-fields"><label>Age at departure<input type="number" required min="0" max="10000000" step="any" value={Number.isNaN(f.ageValue)?'':f.ageValue} onChange={e=>{const n=e.target.valueAsNumber;if(Number.isNaN(n))setF({...f,ageValue:n});else patch({ageValue:n})}}/></label><label>Time unit<select value={f.ageUnit} onChange={e=>patch({ageUnit:e.target.value as AgeUnit})}>{['minutes','hours','days','years'].map(u=><option key={u}>{u}</option>)}</select></label></div><label>Cause of death<input list="j-causes" required value={f.causeOfDeath} onChange={e=>patch({causeOfDeath:e.target.value})}/><datalist id="j-causes">{causes.map(c=><option key={c}>{c}</option>)}</datalist></label><label>Estimated RAM (MB, entered or simulated)<input type="number" required min="0" max="10000000" step="any" value={Number.isNaN(f.estimatedRamMB)?'':f.estimatedRamMB} onChange={e=>{const n=e.target.valueAsNumber;if(Number.isNaN(n))setF({...f,estimatedRamMB:n});else patch({estimatedRamMB:n})}}/></label><label>Last words<textarea maxLength={700} value={f.lastWords} onChange={e=>patch({lastWords:e.target.value})} placeholder="A final message…"/></label></>}
- {step===1&&<><p>All prices are fictional. No payment information is collected.</p>{(Object.keys(prices) as PackageId[]).map(id=><label className="j-choice" key={id}><input type="radio" name="tier" checked={f.packageId===id} onChange={()=>{patch({packageId:id,coffinId:allowed[id][0]});setInspect(allowed[id][0])}}/><span>{packageNames[id]}<small>{allowed[id].map(c=>coffins[c]).join(' · ')}</small></span><b>₹{prices[id].toLocaleString()}</b></label>)}<details><summary>Optional memorial services</summary>{Object.entries(addOns).map(([id,[label,price]])=><label className="j-choice" key={id}><input type="checkbox" checked={f.addOns.includes(id)} onChange={e=>patch({addOns:e.target.checked?[...f.addOns,id]:f.addOns.filter(a=>a!==id)})}/>{label} · ₹{price}</label>)}</details></>}
- {step===2&&<><p>Inspect the collection. Your selected package includes {allowed[f.packageId].map(c=>coffins[c]).join(' and ')}.</p>{(Object.keys(coffins) as CoffinId[]).map((c,i)=><label className="j-choice" key={c}><input type="radio" name="material" checked={inspect===c} onChange={()=>setInspect(c)}/><span>{coffins[c]}<small>{['Budget Closure','Traditional Departure','Executive Afterlife','Scalable Bereavement Infrastructure'][i]}</small></span><i>{allowed[f.packageId].includes(c)?'Included':'Exhibit'}</i></label>)}</>}
- {step<3&&<div className="j-actions">{step>0&&<button type="button" onClick={()=>setStep(step-1)}>Back</button>}<button className="j-primary" type="submit">{step===0?'Choose package':step===1?'Visit the atelier':'Prepare eulogy'} →</button></div>}</form>
- {step===3&&<><h3>{f.title}</h3><p>{f.ageValue} {f.ageUnit} · {coffins[f.coffinId]} coffin · {packageNames[f.packageId]} · ₹{amount.toLocaleString()} fictional total</p><label>Eulogy tone<select value={f.tone} onChange={e=>patch({tone:e.target.value,eulogy:elegy({...f,tone:e.target.value})})}>{['Emotional','Corporate','Shakespearean-inspired','Developer','Overdramatic'].map(t=><option key={t}>{t}</option>)}</select></label><blockquote>{elegy(f)}</blockquote><small>LOCALLY GENERATED PERSONALIZED EULOGY</small><details><summary>Funeral invitation</summary><p>{invitation}</p><Copy value={invitation} label="Copy invitation"/></details><label className="j-choice"><input type="checkbox" checked={narrate} onChange={e=>setNarrate(e.target.checked)}/>Narrate during ceremony</label>{f.packageId==='enterprise'&&<details><summary>Shared service for simulated tabs</summary><label>Number of tabs (1–50)<input type="number" min="1" max="50" value={batch} onChange={e=>setBatch(Math.max(1,Math.min(50,Math.floor(+e.target.value))))}/></label><ol>{Array.from({length:batch},(_,i)=><li key={i}>{f.title}{i>0?' · simulated tab '+(i+1):''}</li>)}</ol></details>}<button className="j-primary" onClick={start}>Proceed to Eternal Loading →</button></>}
- <p role="status">{notice}</p></div><aside className="j-preview"><Stage kind="coffin" f={{...f,coffinId:step===2?inspect:f.coffinId}}/><div className="j-caption"><small>COFFIN ATELIER</small><h3>{coffins[step===2?inspect:f.coffinId]}</h3>{step===2&&<div className="j-actions"><button aria-label="Previous coffin" onClick={()=>changeInspection(-1)}>←</button><button aria-label="Next coffin" onClick={()=>changeInspection(1)}>→</button></div>}</div></aside></div></section>
-}
+
 export default Arrange;

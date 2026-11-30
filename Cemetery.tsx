@@ -1,15 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { getFunerals, getMemorial, visit, Funeral } from './data';
 import Scene from './Scene';
-import { Flower2, Flame, Heart, RotateCcw, FileText, Search, Sparkles } from 'lucide-react';
+import { Flower2, Flame, Heart, RotateCcw, Search, Compass } from 'lucide-react';
 
 export default function Cemetery({ subpage }: { subpage?: 'heaven' | 'hell' }) {
   const [funerals, setFunerals] = useState<Funeral[]>([]);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedIndex, setSelectedIndex] = useState<number>(0);
   const [search, setSearch] = useState('');
-  const [filterDestination, setFilterDestination] = useState<'all' | 'cemetery' | 'heaven' | 'hell'>(
-    subpage || 'all'
-  );
   const [resurrecting, setResurrecting] = useState(false);
   const [resurrectStage, setResurrectStage] = useState(0);
   const [resurrectMsg, setResurrectMsg] = useState('');
@@ -19,44 +16,55 @@ export default function Cemetery({ subpage }: { subpage?: 'heaven' | 'hell' }) {
     setFunerals(getFunerals().filter((f) => f.status === 'completed'));
   }, []);
 
-  const selectedFuneral = funerals.find((f) => f.id === selectedId) || funerals[0];
+  const selectedFuneral = funerals[selectedIndex] || funerals[0];
   const memorial = selectedFuneral ? getMemorial(selectedFuneral.id) : null;
 
-  const filtered = funerals.filter((f) => {
-    const matchesSearch = f.title.toLowerCase().includes(search.toLowerCase()) || f.graveId.toLowerCase().includes(search.toLowerCase());
-    if (filterDestination === 'heaven') return matchesSearch && (f.destination === 'heaven' || f.isDemo);
-    if (filterDestination === 'hell') return matchesSearch && f.destination === 'hell';
-    return matchesSearch;
-  });
+  // Handle respect keyboard shortcut 'F'
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (
+        (e.key === 'f' || e.key === 'F') &&
+        !(e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement)
+      ) {
+        if (selectedFuneral) {
+          visit(selectedFuneral.id, 'respects');
+          setActionNotice('Respect successfully transmitted. [F key recorded]');
+          setFunerals([...getFunerals().filter((f) => f.status === 'completed')]);
+          setTimeout(() => setActionNotice(''), 2500);
+        }
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [selectedFuneral]);
 
   const handleAction = (type: 'flowers' | 'candles' | 'respects') => {
     if (!selectedFuneral) return;
     visit(selectedFuneral.id, type);
     setActionNotice(
       type === 'respects'
-        ? 'Respect successfully transmitted. [F]'
+        ? 'Respect transmitted to the departed tab.'
         : type === 'flowers'
-        ? 'Flowers placed upon the digital memorial.'
-        : 'Candle illuminated for eternity.'
+        ? 'A 3D flower arrangement has been placed beside the headstone.'
+        : 'The eternal candle flame has been illuminated.'
     );
     setFunerals([...getFunerals().filter((f) => f.status === 'completed')]);
     setTimeout(() => setActionNotice(''), 3000);
   };
 
-  // Resurrection sequence with 7-stage satire failure
+  // 7-Stage Resurrection Failure Protocol
   const handleResurrect = () => {
     if (!selectedFuneral) return;
     setResurrecting(true);
     setResurrectStage(1);
-    setResurrectMsg('Locating deceased browser tab in local cache…');
 
     const stages = [
-      'Locating deceased tab in local cache…',
-      'Reconstructing fragmented DOM nodes…',
-      'Negotiating with the afterlife protocol (RFC-666)…',
-      'Submitting corporate waiver to Executive Afterlife…',
-      'Syncing RAM allocation back to system memory (99%)…',
-      'CRITICAL EXCEPTION: Resurrection denied. Closure is company policy.',
+      'Querying browser memory allocations for deleted DOM trees…',
+      'Reconstructing fragmented cookies and sessionStorage…',
+      'Negotiating with the Afterlife Daemon (Port 666)…',
+      'Submitting Executive Waiver to Tabuary Board of Directors…',
+      'Allocating 247 MB physical RAM to restore process (99%)…',
+      'CRITICAL FAILURE: Resurrection denied. Closure is company policy.',
     ];
 
     let current = 0;
@@ -71,105 +79,113 @@ export default function Cemetery({ subpage }: { subpage?: 'heaven' | 'hell' }) {
         setTimeout(() => {
           setResurrecting(false);
           setResurrectStage(0);
-          setResurrectMsg('');
-        }, 4000);
+        }, 4500);
       }
-    }, 900);
+    }, 1000);
   };
 
   return (
-    <div className="cemetery-view">
-      <header className="j-head">
-        <small>The Necropolis · Sacred Digital Grounds</small>
-        <h1>
-          {subpage === 'heaven'
-            ? 'The Celestial Archive (Tab Heaven)'
-            : subpage === 'hell'
-            ? 'The Eternal Pop-up (Tab Hell)'
-            : 'The Digital Cemetery'}
-        </h1>
-        <p>
-          {subpage === 'heaven'
-            ? 'Here rest the tabs that achieved what they were opened to do.'
-            : subpage === 'hell'
-            ? 'Reserved for tracking scripts, infinite loops, and pop-up ads.'
-            : 'Perpetual memory for tabs that served loyally before the final Cmd + W.'}
-        </p>
-      </header>
-
-      {/* 3D Scene Viewport */}
-      <div className="cemetery-viewport">
+    <div className="cemetery-3d-world" style={{ position: 'relative', minHeight: '100vh', background: '#07080a' }}>
+      {/* 1. Full-screen 3D Explorable World */}
+      <div style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', zIndex: 1 }}>
         <Scene
           kind={subpage === 'heaven' ? 'heaven' : subpage === 'hell' ? 'hell' : 'cemetery'}
-          coffinId={selectedFuneral?.coffinId}
-          title={selectedFuneral?.title}
+          selectedGraveIndex={selectedIndex}
         />
-        <div style={{ position: 'absolute', bottom: '1rem', left: '1.5rem', background: 'rgba(0,0,0,0.7)', padding: '0.5rem 1rem', border: '1px solid var(--border-gold)', borderRadius: '2px' }}>
-          <span style={{ fontSize: '0.75rem', letterSpacing: '0.1em', color: 'var(--gold-bright)' }}>
-            CURRENT MEMORIAL: {selectedFuneral ? selectedFuneral.title : 'None selected'}
+      </div>
+
+      {/* 2. Spatial HUD & Navigation Controls */}
+      <div style={{ position: 'relative', zIndex: 10, padding: '2rem 3rem', pointerEvents: 'none' }}>
+        <header style={{ maxWidth: '650px', marginBottom: '1.5rem', pointerEvents: 'auto' }}>
+          <span className="biz-kicker">
+            {subpage === 'heaven'
+              ? 'THE CELESTIAL ARCHIVE · TAB HEAVEN'
+              : subpage === 'hell'
+              ? 'THE ETERNAL POP-UP · TAB HELL'
+              : 'THE NECROPOLIS · EXPLORABLE 3D CEMETERY'}
           </span>
-        </div>
-      </div>
+          <h1 style={{ fontSize: '2.5rem', color: 'var(--ivory)', margin: '0.2rem 0 0.5rem' }}>
+            {subpage === 'heaven'
+              ? 'Resting Place of Fulfilled Tabs'
+              : subpage === 'hell'
+              ? 'The Realm of Tracking Cookies'
+              : 'Perpetual Digital Resting Grounds'}
+          </h1>
+          <p style={{ color: 'var(--stone)', fontSize: '0.95rem' }}>
+            {subpage === 'heaven'
+              ? 'Where tabs that finished their assignments and paid their bills reside.'
+              : subpage === 'hell'
+              ? 'Where infinite loops, auto-playing video banners, and cookie prompts wander forever.'
+              : 'Every completed funeral instantiates a physical tombstone in this cemetery.'}
+          </p>
 
-      {/* Interactive Controls & Filters */}
-      <div className="cemetery-tools">
-        <input
-          type="search"
-          className="cemetery-search"
-          placeholder="Search memorials by tab name or grave ID…"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
-        <div style={{ display: 'flex', gap: '0.5rem' }}>
-          <button
-            className={`control-btn ${filterDestination === 'all' ? 'active' : ''}`}
-            onClick={() => setFilterDestination('all')}
-          >
-            All Graves
-          </button>
-          <a
-            href="#cemetery/heaven"
-            className={`control-btn ${subpage === 'heaven' ? 'active' : ''}`}
-          >
-            Tab Heaven ✦
-          </a>
-          <a
-            href="#cemetery/hell"
-            className={`control-btn ${subpage === 'hell' ? 'active' : ''}`}
-          >
-            Tab Hell ☠
-          </a>
-        </div>
-      </div>
+          <div style={{ display: 'flex', gap: '0.6rem', marginTop: '1rem' }}>
+            <a href="#cemetery" className={`control-btn ${!subpage ? 'active' : ''}`}>
+              The Necropolis
+            </a>
+            <a href="#cemetery/heaven" className={`control-btn ${subpage === 'heaven' ? 'active' : ''}`}>
+              ✦ Tab Heaven
+            </a>
+            <a href="#cemetery/hell" className={`control-btn ${subpage === 'hell' ? 'active' : ''}`}>
+              ☠ Tab Hell
+            </a>
+          </div>
+        </header>
 
-      {actionNotice && (
-        <div style={{ padding: '0.75rem 1rem', background: 'var(--gold-glow)', border: '1px solid var(--gold-antique)', color: 'var(--gold-bright)', marginBottom: '1.5rem', borderRadius: '4px', textAlign: 'center' }}>
-          {actionNotice}
-        </div>
-      )}
+        {actionNotice && (
+          <div
+            style={{
+              maxWidth: '500px',
+              padding: '0.75rem 1.25rem',
+              background: 'rgba(201, 166, 107, 0.15)',
+              border: '1px solid var(--gold-bright)',
+              borderRadius: '4px',
+              color: 'var(--gold-bright)',
+              marginBottom: '1rem',
+              pointerEvents: 'auto',
+            }}
+          >
+            {actionNotice}
+          </div>
+        )}
 
-      {/* Selected Memorial Detailed Actions */}
-      {selectedFuneral && memorial && (
-        <div style={{ background: 'var(--bg-panel)', border: '1px solid var(--border-gold)', borderRadius: '4px', padding: '2rem', marginBottom: '3rem' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '1rem' }}>
-            <div>
-              <span className="eyebrow" style={{ marginBottom: '0.5rem' }}>
-                GRAVE {selectedFuneral.graveId} · {selectedFuneral.packageId.toUpperCase()} CLOSURE
-              </span>
-              <h2 style={{ fontSize: '1.75rem', color: 'var(--ivory)' }}>{selectedFuneral.title}</h2>
-              <p style={{ color: 'var(--stone)', fontSize: '0.9rem', marginTop: '0.25rem' }}>
-                Lived for {selectedFuneral.ageValue} {selectedFuneral.ageUnit} · Cause: {selectedFuneral.causeOfDeath} · Consumed {selectedFuneral.estimatedRamMB} MB RAM
-              </p>
+        {/* Selected Memorial Inspector Card */}
+        {selectedFuneral && memorial && (
+          <div
+            style={{
+              maxWidth: '560px',
+              background: 'rgba(12, 12, 15, 0.88)',
+              backdropFilter: 'blur(16px)',
+              border: '1px solid var(--border-gold)',
+              borderRadius: '4px',
+              padding: '2rem',
+              pointerEvents: 'auto',
+              boxShadow: '0 20px 50px rgba(0,0,0,0.85)',
+            }}
+          >
+            <div className="eyebrow" style={{ marginBottom: '0.5rem' }}>
+              GRAVE {selectedFuneral.graveId} · {selectedFuneral.packageId.toUpperCase()} CASKET
             </div>
-            <div style={{ display: 'flex', gap: '1rem' }}>
+            <h2 style={{ fontSize: '1.75rem', color: 'var(--ivory)', margin: '0.2rem 0' }}>
+              {selectedFuneral.title}
+            </h2>
+            <p style={{ color: 'var(--stone)', fontSize: '0.85rem' }}>
+              Lived: {selectedFuneral.ageValue} {selectedFuneral.ageUnit} · Cause: {selectedFuneral.causeOfDeath} · RAM: {selectedFuneral.estimatedRamMB} MB
+            </p>
+
+            <blockquote style={{ fontFamily: 'var(--font-editorial)', fontStyle: 'italic', margin: '1rem 0', color: 'var(--gold-bright)' }}>
+              "{selectedFuneral.eulogy}"
+            </blockquote>
+
+            <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap', marginTop: '1rem' }}>
               <button className="primary" onClick={() => handleAction('flowers')}>
-                <Flower2 size={16} /> Leave Flowers ({memorial.flowers})
+                <Flower2 size={15} /> Flowers ({memorial.flowers})
               </button>
               <button className="secondary" onClick={() => handleAction('candles')}>
-                <Flame size={16} /> Light Candle ({memorial.candles})
+                <Flame size={15} /> Light Candle ({memorial.candles})
               </button>
               <button className="secondary" onClick={() => handleAction('respects')}>
-                <Heart size={16} /> Pay Respects [F] ({memorial.respects})
+                <Heart size={15} /> Pay Respects [F] ({memorial.respects})
               </button>
               <button
                 className="secondary"
@@ -177,64 +193,82 @@ export default function Cemetery({ subpage }: { subpage?: 'heaven' | 'hell' }) {
                 onClick={handleResurrect}
                 disabled={resurrecting}
               >
-                <RotateCcw size={16} /> Attempt Resurrection
+                <RotateCcw size={15} /> Resurrect
               </button>
+            </div>
+
+            {resurrecting && (
+              <div
+                style={{
+                  marginTop: '1.25rem',
+                  padding: '1rem',
+                  background: 'rgba(74, 14, 25, 0.5)',
+                  border: '1px solid var(--burgundy-bright)',
+                  borderRadius: '4px',
+                }}
+              >
+                <span className="biz-kicker" style={{ color: '#ff8899' }}>
+                  RESURRECTION SEQUENCE (STAGE {resurrectStage}/6)
+                </span>
+                <p style={{ fontFamily: 'var(--font-mono)', fontSize: '0.8rem', color: '#ffccd5', marginTop: '0.35rem' }}>
+                  {resurrectMsg}
+                </p>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Camera Grave Switcher Toolbar */}
+        <div
+          style={{
+            position: 'fixed',
+            bottom: '2rem',
+            left: '3rem',
+            right: '3rem',
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            background: 'rgba(10, 10, 12, 0.85)',
+            backdropFilter: 'blur(12px)',
+            border: '1px solid var(--border-subtle)',
+            borderRadius: '4px',
+            padding: '0.75rem 1.5rem',
+            pointerEvents: 'auto',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+            <span style={{ fontSize: '0.75rem', letterSpacing: '0.1em', color: 'var(--gold-antique)', textTransform: 'uppercase' }}>
+              Select Headstone ({funerals.length} Interred):
+            </span>
+            <div style={{ display: 'flex', gap: '0.4rem', overflowX: 'auto', maxWidth: '600px' }}>
+              {funerals.map((f, idx) => (
+                <button
+                  key={f.id}
+                  onClick={() => setSelectedIndex(idx)}
+                  className={`control-btn ${idx === selectedIndex ? 'active' : ''}`}
+                  style={{ whiteSpace: 'nowrap' }}
+                >
+                  {f.title.slice(0, 18)}
+                </button>
+              ))}
             </div>
           </div>
 
-          <blockquote style={{ fontFamily: 'var(--font-editorial)', fontSize: '1.2rem', fontStyle: 'italic', margin: '1.5rem 0', color: 'var(--gold-bright)' }}>
-            "{selectedFuneral.eulogy}"
-          </blockquote>
-
-          {resurrecting && (
-            <div style={{ marginTop: '1.5rem', padding: '1rem', background: 'rgba(74, 14, 25, 0.4)', border: '1px solid var(--burgundy-bright)', borderRadius: '4px' }}>
-              <span className="biz-kicker" style={{ color: '#ff8899' }}>
-                RESURRECTION PROTOCOL IN PROGRESS (STAGE {resurrectStage}/6)
-              </span>
-              <p style={{ fontFamily: 'var(--font-mono)', fontSize: '0.85rem', color: '#ffccd5', marginTop: '0.5rem' }}>
-                {resurrectMsg}
-              </p>
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* Grid of Graves */}
-      <h3 style={{ fontSize: '1.25rem', marginBottom: '1.5rem', color: 'var(--gold-antique)' }}>
-        Interred Browser Tabs ({filtered.length})
-      </h3>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '1.5rem' }}>
-        {filtered.map((f) => {
-          const m = getMemorial(f.id);
-          const isSelected = f.id === selectedId;
-          return (
-            <div
-              key={f.id}
-              className="grave-card"
-              style={{
-                borderColor: isSelected ? 'var(--gold-bright)' : undefined,
-                background: isSelected ? 'var(--bg-charcoal)' : undefined,
-                cursor: 'pointer',
-              }}
-              onClick={() => setSelectedId(f.id)}
+          <div style={{ display: 'flex', gap: '0.6rem' }}>
+            <button
+              className="control-btn"
+              onClick={() => setSelectedIndex((selectedIndex - 1 + funerals.length) % funerals.length)}
             >
-              <div className="grave-card-header">
-                <span>{f.graveId}</span>
-                <span>{f.coffinId}</span>
-              </div>
-              <h3>{f.title}</h3>
-              <p style={{ fontSize: '0.8rem', color: 'var(--stone)' }}>
-                {f.ageValue} {f.ageUnit} · {f.causeOfDeath}
-              </p>
-              <div style={{ display: 'flex', gap: '1rem', fontSize: '0.75rem', color: 'var(--gold-dark)', marginTop: '0.5rem' }}>
-                <span>🌸 {m.flowers}</span>
-                <span>🕯️ {m.candles}</span>
-                <span>🖤 {m.respects}</span>
-                {m.resurrectionAttempts > 0 && <span style={{ color: '#ff8899' }}>↺ {m.resurrectionAttempts} failed</span>}
-              </div>
-            </div>
-          );
-        })}
+              ← Previous Grave
+            </button>
+            <button
+              className="control-btn"
+              onClick={() => setSelectedIndex((selectedIndex + 1) % funerals.length)}
+            >
+              Next Grave →
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   );

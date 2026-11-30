@@ -5,12 +5,15 @@ import Business from './Business';
 import Cemetery from './Cemetery';
 import Ceremony from './Ceremony';
 import { preferences, savePreferences, Preferences } from './prefs';
-import { Volume2, VolumeX, Eye, Moon, Sparkles } from 'lucide-react';
+import { audioManager } from './audio';
+import { Volume2, VolumeX, Eye } from 'lucide-react';
 import './global.css';
 
 export default function App() {
   const [route, setRoute] = useState<string>(() => window.location.hash.slice(1) || 'home');
   const [prefs, setPrefs] = useState<Preferences>(preferences());
+  const [volume, setVolume] = useState<number>(() => audioManager.getMasterVolume());
+  const [isMuted, setIsMuted] = useState<boolean>(() => audioManager.getMuted());
 
   useEffect(() => {
     const handleHash = () => {
@@ -23,10 +26,45 @@ export default function App() {
     return () => window.removeEventListener('hashchange', handleHash);
   }, []);
 
+  // Listen to first user gesture anywhere on page to begin continuous Memorial Day playback
+  useEffect(() => {
+    const onFirstGesture = () => {
+      audioManager.startOnUserGesture();
+      window.removeEventListener('click', onFirstGesture);
+      window.removeEventListener('keydown', onFirstGesture);
+      window.removeEventListener('pointerdown', onFirstGesture);
+    };
+
+    window.addEventListener('click', onFirstGesture, { once: true });
+    window.addEventListener('keydown', onFirstGesture, { once: true });
+    window.addEventListener('pointerdown', onFirstGesture, { once: true });
+
+    return () => {
+      window.removeEventListener('click', onFirstGesture);
+      window.removeEventListener('keydown', onFirstGesture);
+      window.removeEventListener('pointerdown', onFirstGesture);
+    };
+  }, []);
+
   const toggleSound = () => {
-    const next = { ...prefs, soundEnabled: !prefs.soundEnabled };
+    const nextMuted = audioManager.toggleMute();
+    setIsMuted(nextMuted);
+    const next = { ...prefs, soundEnabled: !nextMuted };
     setPrefs(next);
     savePreferences(next);
+  };
+
+  const handleVolumeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const val = parseFloat(e.target.value);
+    setVolume(val);
+    audioManager.setMasterVolume(val);
+    if (val > 0 && isMuted) {
+      audioManager.setMuted(false);
+      setIsMuted(false);
+      const next = { ...prefs, soundEnabled: true };
+      setPrefs(next);
+      savePreferences(next);
+    }
   };
 
   const toggleMotion = () => {
@@ -41,12 +79,12 @@ export default function App() {
 
   return (
     <div className={`tabituary-app ${prefs.reducedMotion ? 'reduced-motion' : ''}`}>
-      {/* Header & Persistent Navigation */}
+      {/* Header & Persistent Institutional Navigation */}
       <header className="tabituary-header">
         <a href="#home" className="tabituary-brand">
           <svg viewBox="0 0 100 100" fill="currentColor">
-            <circle cx="50" cy="50" r="45" stroke="#C9A66B" strokeWidth="4" fill="none" />
-            <path d="M30 35 H70 M50 35 V75" stroke="#C9A66B" strokeWidth="6" strokeLinecap="round" />
+            <circle cx="50" cy="50" r="45" stroke="#D6B47C" strokeWidth="4" fill="none" />
+            <path d="M30 35 H70 M50 35 V75" stroke="#D6B47C" strokeWidth="6" strokeLinecap="round" />
           </svg>
           TABITUARY™
         </a>
@@ -73,22 +111,41 @@ export default function App() {
         </nav>
 
         <div className="tabituary-controls">
-          <button
-            className={`control-btn ${prefs.soundEnabled ? 'active' : ''}`}
-            onClick={toggleSound}
-            aria-label="Toggle atmospheric sound"
-            title="Atmospheric sound"
-          >
-            {prefs.soundEnabled ? <Volume2 size={15} /> : <VolumeX size={15} />}
-            <span>{prefs.soundEnabled ? 'Audio On' : 'Muted'}</span>
-          </button>
+          {/* Master Volume Slider */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+            <button
+              className={`control-btn ${!isMuted ? 'active' : ''}`}
+              onClick={toggleSound}
+              aria-label={isMuted ? 'Restore the atmosphere' : 'Silence the departed'}
+              title={isMuted ? 'Restore the atmosphere (Unmute)' : 'Silence the departed (Mute)'}
+            >
+              {!isMuted ? <Volume2 size={14} /> : <VolumeX size={14} />}
+              <span>{!isMuted ? 'Audio On' : 'Muted'}</span>
+            </button>
+            <input
+              type="range"
+              min="0"
+              max="1"
+              step="0.05"
+              value={isMuted ? 0 : volume}
+              onChange={handleVolumeChange}
+              style={{
+                width: '60px',
+                height: '4px',
+                accentColor: 'var(--aged-champagne)',
+                cursor: 'pointer',
+              }}
+              title={`Master Volume: ${Math.round(volume * 100)}%`}
+            />
+          </div>
+
           <button
             className={`control-btn ${prefs.reducedMotion ? 'active' : ''}`}
             onClick={toggleMotion}
             aria-label="Toggle reduced motion"
             title="Reduced motion mode"
           >
-            <Eye size={15} />
+            <Eye size={14} />
             <span>{prefs.reducedMotion ? 'Reduced' : 'Motion'}</span>
           </button>
         </div>

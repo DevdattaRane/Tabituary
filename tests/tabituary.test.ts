@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import {
   getFunerals,
   getMemorial,
@@ -71,4 +73,22 @@ test('Memorial Interactions & Respects Counter', () => {
   assert.equal(memAfter.respects, 1, 'Respect count incremented');
   assert.equal(memAfter.flowers, 1, 'Flowers count incremented');
   assert.equal(memAfter.candles, 1, 'Candles count incremented');
+});
+
+test('Audio Assets Verification: Exact Filenames & Existence', () => {
+  const publicAudioDir = path.resolve(process.cwd(), 'public/audio');
+  assert.ok(fs.existsSync(publicAudioDir), 'public/audio directory exists');
+
+  const requiredFiles = [
+    'Crowd crying - sound effect #paracetamolsounds.mp3',
+    'star-wars-death.mp3',
+    '🥀 Funeral (Free Music) - MEMORIAL DAY by Alex Productions 🇮🇹.mp3'
+  ];
+
+  for (const filename of requiredFiles) {
+    const filePath = path.join(publicAudioDir, filename);
+    assert.ok(fs.existsSync(filePath), `Audio file exists: ${filename}`);
+    const stats = fs.statSync(filePath);
+    assert.ok(stats.size > 0, `Audio file has content: ${filename}`);
+  }
 });

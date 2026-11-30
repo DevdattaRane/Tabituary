@@ -49,9 +49,9 @@ export const Scene: React.FC<SceneProps> = ({
     const width = container.clientWidth || window.innerWidth;
     const height = container.clientHeight || window.innerHeight;
 
-    // 1. Core Three.js Engine
+    // 1. Core Three.js Engine with Filmic Calibration
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(48, width / height, 0.1, 100);
+    const camera = new THREE.PerspectiveCamera(46, width / height, 0.1, 100);
 
     const renderer = new THREE.WebGLRenderer({
       antialias: quality !== 'low',
@@ -62,8 +62,11 @@ export const Scene: React.FC<SceneProps> = ({
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, quality === 'high' ? 2 : 1.5));
     renderer.shadowMap.enabled = quality !== 'low';
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    // Color Space & Filmic Tone Mapping (prevents crushed blacks and harsh blown highlights)
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.25;
+    renderer.toneMappingExposure = 1.32; // Calibrated for visible architectural horror
 
     container.appendChild(renderer.domElement);
 

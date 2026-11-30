@@ -34,35 +34,25 @@ export interface SceneController {
 // 1. THE GRAND MAUSOLEUM (HOMEPAGE) - Bloodborne/RE Village Lighting
 // ==========================================
 export function createMausoleumScene(scene: THREE.Scene, camera: THREE.PerspectiveCamera): SceneController {
-  // Desaturated Grey-Green atmospheric fog
-  scene.fog = new THREE.FogExp2(0x19211e, 0.038);
+  // Delicate atmospheric fog
+  scene.fog = new THREE.FogExp2(0x171c1a, 0.015);
 
-  // 1. Environmental & Hemisphere Lighting (Prevents crushed black shadows)
-  const hemiLight = new THREE.HemisphereLight(0x8fa8a3, 0x171c1a, 0.85); // Ghostlight sky / Midnight Forest ground
+  // 1. High-clarity Environmental & Hemisphere Lighting
+  const hemiLight = new THREE.HemisphereLight(0x8fa8a3, 0x171c1a, 1.4);
   scene.add(hemiLight);
 
-  const amb = new THREE.AmbientLight(0x27312c, 0.6);
+  const amb = new THREE.AmbientLight(0x303831, 1.2);
   scene.add(amb);
 
   // Black-Green Marble reflection floor
-  const floorGeo = new THREE.PlaneGeometry(70, 70);
+  const floorGeo = new THREE.PlaneGeometry(80, 80);
   const floor = new THREE.Mesh(floorGeo, Materials.blackGreenMarble);
   floor.rotation.x = -Math.PI / 2;
   floor.receiveShadow = true;
   scene.add(floor);
 
-  // Monumental Gothic Entrance Doors
-  const doorGroup = new THREE.Group();
-  const doorGeo = new THREE.BoxGeometry(2.6, 8.2, 0.25);
-  const doorL = new THREE.Mesh(doorGeo, Materials.weatheredStone);
-  doorL.position.set(-1.3, 4.1, 9);
-  const doorR = new THREE.Mesh(doorGeo, Materials.weatheredStone);
-  doorR.position.set(1.3, 4.1, 9);
-  doorGroup.add(doorL, doorR);
-  scene.add(doorGroup);
-
   // Pointed Gothic Arches & Fluted Pillars Nave
-  for (let z = 9; z >= -22; z -= 6.5) {
+  for (let z = 12; z >= -24; z -= 6.0) {
     const arch = createGothicArch(7.5, 9.5, 0.85);
     arch.position.set(0, 0, z);
     scene.add(arch);
@@ -75,7 +65,7 @@ export function createMausoleumScene(scene: THREE.Scene, camera: THREE.Perspecti
   }
 
   // Central ceremonial stone platform & Coffin
-  const pedestalGeo = new THREE.BoxGeometry(4.0, 0.75, 5.5);
+  const pedestalGeo = new THREE.BoxGeometry(4.2, 0.75, 5.5);
   const pedestal = new THREE.Mesh(pedestalGeo, Materials.weatheredStone);
   pedestal.position.set(0, 0.375, 0);
   pedestal.receiveShadow = true;
@@ -99,8 +89,8 @@ export function createMausoleumScene(scene: THREE.Scene, camera: THREE.Perspecti
     [1.5, 0.75, -1.9],
     [-2.3, 0, 0],
     [2.3, 0, 0],
-    [-2.8, 0, 4.0],
-    [2.8, 0, 4.0],
+    [-2.8, 0, 3.5],
+    [2.8, 0, 3.5],
   ];
   candlePositions.forEach(([x, y, z]) => {
     const candle = createCandle();
@@ -109,24 +99,29 @@ export function createMausoleumScene(scene: THREE.Scene, camera: THREE.Perspecti
     candles.push(candle);
   });
 
-  // 2. Key Lighting: Large, soft golden directional spotlight on coffin
-  const keySpot = new THREE.SpotLight(0xd6b47c, 6.5, 30, Math.PI / 4, 0.45, 1.2);
-  keySpot.position.set(0, 11, 4);
+  // 2. Key Golden Spotlight on Coffin
+  const keySpot = new THREE.SpotLight(0xd6b47c, 8.0, 35, Math.PI / 3, 0.5, 1.2);
+  keySpot.position.set(0, 10, 5);
   keySpot.target = coffin.group;
   keySpot.castShadow = true;
   scene.add(keySpot);
 
-  // 3. Cool Ghostlight Rim Light: Separates silhouettes from dark background
-  const rimLight = new THREE.DirectionalLight(0x8fa8a3, 2.2);
+  // 3. Cool Ghostlight Rim Light
+  const rimLight = new THREE.DirectionalLight(0x8fa8a3, 2.8);
   rimLight.position.set(0, 6, -14);
   scene.add(rimLight);
 
   // High window moonlight streaks
-  const moonLight = new THREE.DirectionalLight(0x8fa8a3, 1.4);
+  const moonLight = new THREE.DirectionalLight(0x8fa8a3, 2.2);
   moonLight.position.set(-8, 14, 5);
   scene.add(moonLight);
 
-  // Subtle floating dust motes
+  // Front fill light directly facing the altar
+  const frontFill = new THREE.DirectionalLight(0xd6b47c, 1.6);
+  frontFill.position.set(0, 4, 10);
+  scene.add(frontFill);
+
+  // Floating dust motes
   const particleGeo = new THREE.BufferGeometry();
   const count = 1000;
   const pos = new Float32Array(count * 3);
@@ -145,36 +140,32 @@ export function createMausoleumScene(scene: THREE.Scene, camera: THREE.Perspecti
   const dust = new THREE.Points(particleGeo, particleMat);
   scene.add(dust);
 
-  camera.position.set(0, 2.8, 12);
-  camera.lookAt(0, 1.8, 0);
+  // Initial camera placement: directly facing the illuminated casket at z = 5.5
+  camera.position.set(0, 2.2, 5.5);
+  camera.lookAt(0, 1.4, 0);
 
   let scrollProgress = 0;
-  let targetCamZ = 12;
-  let targetCamY = 2.8;
-  let doorOpenAngle = 0;
+  let targetCamZ = 5.5;
+  let targetCamY = 2.2;
 
   return {
     setScrollProgress: (p: number) => {
       scrollProgress = p;
     },
     update: (time: number) => {
-      // Opening door cinematic
-      if (doorOpenAngle < Math.PI * 0.48) {
-        doorOpenAngle = Math.min(Math.PI * 0.48, doorOpenAngle + 0.012);
-        doorL.rotation.y = -doorOpenAngle;
-        doorR.rotation.y = doorOpenAngle;
-      }
-
-      // Smooth camera interpolation down the nave
-      targetCamZ = 11.5 - scrollProgress * 23;
-      targetCamY = 2.8 + Math.sin(scrollProgress * Math.PI) * 1.2;
-      camera.position.z += (targetCamZ - camera.position.z) * 0.075;
-      camera.position.y += (targetCamY - camera.position.y) * 0.075;
-      camera.lookAt(0, 1.6, camera.position.z - 6.5);
+      // Smooth camera interpolation down the nave on scroll
+      targetCamZ = 5.5 - scrollProgress * 18;
+      targetCamY = 2.2 + Math.sin(scrollProgress * Math.PI) * 1.0;
+      camera.position.z += (targetCamZ - camera.position.z) * 0.08;
+      camera.position.y += (targetCamY - camera.position.y) * 0.08;
+      camera.lookAt(0, 1.4, camera.position.z - 5);
 
       // Floating tab oscillation
-      floatingTab.position.y = 2.5 + Math.sin(time * 1.6) * 0.12;
+      floatingTab.position.y = 2.55 + Math.sin(time * 1.6) * 0.12;
       floatingTab.rotation.y = Math.sin(time * 0.75) * 0.22;
+
+      // Gentle coffin idle rotation
+      coffin.group.rotation.y = Math.sin(time * 0.35) * 0.15;
 
       // Candle flicker
       candles.forEach((c, idx) => {

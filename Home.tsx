@@ -74,23 +74,23 @@ export default function Home({ prefs }: { prefs: Preferences }) {
             flexDirection: 'column',
             alignItems: 'center',
             justifyContent: 'space-between',
-            padding: '7rem 2rem 3rem',
+            padding: '5.5rem 2rem 2.5rem',
             textAlign: 'center',
           }}
         >
-          {/* Top Title Grouping */}
-          <div style={{ pointerEvents: 'auto', maxWidth: '780px' }}>
-            <div className="eyebrow" style={{ justifyContent: 'center', marginBottom: '0.6rem' }}>
+          {/* Top Title Grouping - Compact to let the 3D casket shine */}
+          <div style={{ pointerEvents: 'auto', maxWidth: '750px' }}>
+            <div className="eyebrow" style={{ justifyContent: 'center', marginBottom: '0.4rem' }}>
               <i /> THE INSTITUTE OF DIGITAL BEREAVEMENT
             </div>
             <h1
               className="monumental"
               style={{
-                fontSize: 'clamp(2.4rem, 5vw, 4.2rem)',
-                letterSpacing: '0.15em',
+                fontSize: 'clamp(2.0rem, 4vw, 3.2rem)',
+                letterSpacing: '0.18em',
                 color: 'var(--aged-champagne)',
-                margin: '0.2rem 0',
-                textShadow: '0 4px 25px rgba(0,0,0,0.85)',
+                margin: '0.1rem 0',
+                textShadow: '0 2px 20px rgba(0,0,0,0.9)',
               }}
             >
               TABITUARY™
@@ -98,24 +98,13 @@ export default function Home({ prefs }: { prefs: Preferences }) {
             <p
               style={{
                 fontFamily: 'var(--font-editorial)',
-                fontSize: 'clamp(1.4rem, 2.5vw, 2.0rem)',
+                fontSize: 'clamp(1.2rem, 2vw, 1.6rem)',
                 fontStyle: 'italic',
                 color: 'var(--bone-ivory)',
-                margin: '0.4rem 0',
+                margin: '0.2rem 0',
               }}
             >
               Closure for your closures.
-            </p>
-            <p
-              style={{
-                color: 'var(--cemetery-ash)',
-                fontSize: '0.92rem',
-                letterSpacing: '0.04em',
-                maxWidth: '460px',
-                margin: '0.5rem auto 0',
-              }}
-            >
-              An eternal resting place for the tabs we leave behind.
             </p>
           </div>
 
@@ -126,10 +115,11 @@ export default function Home({ prefs }: { prefs: Preferences }) {
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
-              gap: '1.5rem',
+              gap: '1rem',
+              marginBottom: '1rem',
             }}
           >
-            <div style={{ display: 'flex', gap: '1.5rem', flexWrap: 'wrap', justifyContent: 'center' }}>
+            <div style={{ display: 'flex', gap: '1.25rem', flexWrap: 'wrap', justifyContent: 'center' }}>
               <a href="#arrange" className="primary">
                 01 / Arrange a Funeral <ArrowUpRight size={15} />
               </a>
@@ -142,13 +132,13 @@ export default function Home({ prefs }: { prefs: Preferences }) {
                 display: 'flex',
                 alignItems: 'center',
                 gap: '0.5rem',
-                color: 'var(--cemetery-ash)',
-                fontSize: '0.75rem',
+                color: 'var(--aged-champagne)',
+                fontSize: '0.72rem',
                 letterSpacing: '0.12em',
                 textTransform: 'uppercase',
               }}
             >
-              <Compass size={14} /> Scroll down to walk through the nave
+              <Compass size={14} /> Scroll down to inspect the nave & catafalque
             </div>
           </div>
         </section>

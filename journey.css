@@ -1,336 +1,366 @@
-/* Journey & Preparation Chamber CSS: Victorian Registry Document Aesthetic */
+/* ==========================================================================
+   TABITUARY™ — Funeral Registration / Preparation Chamber (journey.css)
+   Clean Victorian Registrar Aesthetic with Modern Ergonomics
+   ========================================================================== */
+
 .journey {
-  max-width: 1360px;
+  max-width: 1280px;
   margin: 0 auto;
-  padding: 6.5rem 3rem 6rem;
+  padding: 6rem var(--space-6) var(--space-16);
 }
 
 .j-head {
   text-align: center;
-  max-width: 650px;
-  margin: 0 auto 3rem;
+  max-width: 620px;
+  margin: 0 auto var(--space-8);
 }
 
 .j-head small {
   display: block;
-  font-family: var(--font-serif);
-  font-size: 0.72rem;
+  font-family: var(--font-heading);
+  font-size: var(--text-xs);
   letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: var(--aged-champagne);
-  margin-bottom: 0.5rem;
+  color: var(--color-primary);
+  margin-bottom: var(--space-2);
 }
 
 .j-head h1 {
-  font-size: clamp(2.4rem, 4vw, 3.4rem);
-  margin-bottom: 0.6rem;
+  font-size: var(--text-3xl);
+  margin-bottom: var(--space-2);
 }
 
 .j-head p {
-  color: var(--ghostlight);
+  color: var(--color-text-muted);
   font-family: var(--font-editorial);
-  font-size: 1.25rem;
+  font-size: var(--text-lg);
   font-style: italic;
+  margin: 0 auto;
 }
 
+/* Step Bar */
 .j-steps {
   display: flex;
-  gap: 1.5rem;
-  border-bottom: 1px solid var(--border-stone);
-  padding-bottom: 1.25rem;
-  margin-bottom: 3.5rem;
+  gap: var(--space-6);
+  border-bottom: 1px solid var(--color-border);
+  padding-bottom: var(--space-4);
+  margin-bottom: var(--space-8);
   overflow-x: auto;
 }
 
 .j-steps button {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
-  font-size: 0.8rem;
-  color: var(--cemetery-ash);
+  gap: var(--space-2);
+  font-size: var(--text-xs);
+  color: var(--color-text-dim);
   text-transform: uppercase;
-  letter-spacing: 0.08em;
-  padding: 0.4rem 0.6rem;
+  letter-spacing: 0.1em;
+  padding: var(--space-2) 0;
   white-space: nowrap;
-  transition: all 0.2s ease;
+  transition: color var(--transition-fast);
   position: relative;
 }
 
 .j-steps button b {
-  font-family: var(--font-serif);
-  color: var(--cemetery-ash);
+  font-family: var(--font-heading);
+  color: var(--color-text-dim);
   font-weight: 500;
 }
 
 .j-steps button[aria-current="step"] {
-  color: var(--bone-ivory);
+  color: var(--color-text-main);
 }
 
 .j-steps button[aria-current="step"] b {
-  color: var(--aged-champagne);
+  color: var(--color-primary);
 }
 
 .j-steps button[aria-current="step"]::after {
   content: '';
   position: absolute;
-  bottom: -1.25rem;
+  bottom: calc(-1 * var(--space-4) - 1px);
   left: 0;
   width: 100%;
   height: 2px;
-  background: var(--aged-champagne);
+  background: var(--color-primary);
 }
 
+/* Grid Layout */
 .j-grid {
   display: grid;
   grid-template-columns: 1.25fr 1fr;
-  gap: 3.5rem;
+  gap: var(--space-8);
   align-items: start;
 }
 
-/* Institutional Intake Register */
+/* Institutional Intake Register Card */
 .j-panel {
-  background: var(--bg-panel);
-  border: 1px solid var(--border-stone);
-  padding: 2.8rem 3rem;
-  border-radius: 2px;
-  backdrop-filter: blur(16px);
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border);
+  padding: var(--space-8);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
 }
 
 .j-panel small {
-  font-family: var(--font-serif);
-  font-size: 0.72rem;
+  font-family: var(--font-heading);
+  font-size: var(--text-xs);
   letter-spacing: 0.18em;
-  color: var(--aged-champagne);
+  color: var(--color-primary);
   text-transform: uppercase;
 }
 
 .j-panel h2 {
-  font-size: 1.8rem;
-  margin: 0.4rem 0 1.8rem;
+  font-size: var(--text-2xl);
+  margin: var(--space-2) 0 var(--space-6);
 }
 
+/* Sample Casualties Quick-Picker */
 .j-samples {
-  background: rgba(13, 16, 15, 0.6);
-  border: 1px solid var(--border-stone);
-  padding: 1.25rem;
-  border-radius: 2px;
-  margin-bottom: 2rem;
+  background: var(--color-bg-base);
+  border: 1px solid var(--color-border);
+  padding: var(--space-4);
+  border-radius: var(--radius-sm);
+  margin-bottom: var(--space-6);
   display: flex;
-  gap: 1rem;
+  gap: var(--space-3);
   align-items: flex-end;
 }
 
 .j-samples label {
   flex: 1;
-  font-family: var(--font-serif);
-  font-size: 0.72rem;
-  color: var(--aged-champagne);
+  font-family: var(--font-heading);
+  font-size: var(--text-xs);
+  color: var(--color-primary);
   text-transform: uppercase;
   letter-spacing: 0.12em;
 }
 
 .j-samples select {
   width: 100%;
-  margin-top: 0.35rem;
-  background: var(--midnight-forest);
-  border: 1px solid var(--border-stone);
-  padding: 0.55rem;
-  color: var(--bone-ivory);
-  border-radius: 2px;
+  margin-top: var(--space-2);
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border);
+  padding: 0.625rem;
+  color: var(--color-text-main);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  transition: border-color var(--transition-fast);
+}
+
+.j-samples select:focus {
+  border-color: var(--color-primary);
+  outline: none;
 }
 
 .j-samples button {
-  padding: 0.55rem 1.1rem;
-  background: rgba(115, 61, 67, 0.25);
-  border: 1px solid var(--dried-burgundy);
-  color: #cca3a8;
-  font-family: var(--font-serif);
-  font-size: 0.72rem;
+  padding: 0.625rem var(--space-4);
+  background: var(--color-danger-bg);
+  border: 1px solid var(--color-danger);
+  color: #E29CA4;
+  font-family: var(--font-heading);
+  font-size: var(--text-xs);
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  border-radius: 2px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
   white-space: nowrap;
-  transition: all 0.2s ease;
+  transition: all var(--transition-fast);
 }
 
 .j-samples button:hover:not(:disabled) {
-  background: var(--dried-burgundy);
-  color: var(--bone-ivory);
+  background: var(--color-danger);
+  color: var(--color-text-main);
 }
 
+/* Form Ergonomics */
 .j-panel form {
   display: flex;
   flex-direction: column;
-  gap: 1.4rem;
+  gap: var(--space-4);
 }
 
 .j-panel form label {
   display: flex;
   flex-direction: column;
-  gap: 0.45rem;
-  font-size: 0.8rem;
-  letter-spacing: 0.06em;
+  gap: var(--space-1);
+  font-size: var(--text-xs);
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--cemetery-ash);
+  color: var(--color-text-muted);
+  font-weight: 500;
 }
 
 .j-panel form input, .j-panel form textarea, .j-panel form select {
-  background: rgba(13, 16, 15, 0.6);
-  border: 1px solid var(--border-stone);
-  padding: 0.75rem 0.95rem;
-  border-radius: 2px;
-  color: var(--bone-ivory);
-  font-size: 0.95rem;
-  transition: border-color 0.2s;
+  background: var(--color-bg-base);
+  border: 1px solid var(--color-border);
+  padding: 0.75rem var(--space-3);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-main);
+  font-size: var(--text-base);
+  font-family: var(--font-body);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
 }
 
-.j-panel form input:focus, .j-panel form textarea:focus {
-  border-color: var(--aged-champagne);
+.j-panel form input:focus, .j-panel form textarea:focus, .j-panel form select:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 2px var(--color-primary-dim);
   outline: none;
 }
 
 .j-fields {
   display: grid;
   grid-template-columns: 2fr 1fr;
-  gap: 1.25rem;
+  gap: var(--space-4);
 }
 
+/* Choice Cards (Tiers & Coffins) */
 .j-choice {
   flex-direction: row !important;
   align-items: center;
   justify-content: space-between;
-  padding: 1rem 1.25rem;
-  background: rgba(13, 16, 15, 0.6);
-  border: 1px solid var(--border-stone);
-  border-radius: 2px;
+  padding: var(--space-4);
+  background: var(--color-bg-base);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
   cursor: pointer;
-  transition: border-color 0.2s ease;
+  transition: all var(--transition-fast);
 }
 
 .j-choice:hover {
-  border-color: var(--aged-champagne);
+  border-color: var(--color-primary);
+  background: var(--color-bg-elevated);
 }
 
 .j-choice span {
   display: flex;
   flex-direction: column;
-  color: var(--bone-ivory);
+  color: var(--color-text-main);
   text-transform: none;
+  font-size: var(--text-sm);
 }
 
 .j-choice span small {
-  color: var(--cemetery-ash);
-  font-size: 0.8rem;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  margin-top: 2px;
 }
 
 .j-choice b {
   font-family: var(--font-editorial);
-  font-size: 1.3rem;
-  color: var(--aged-champagne);
+  font-size: var(--text-lg);
+  color: var(--color-primary);
 }
 
 .j-actions {
   display: flex;
   justify-content: space-between;
-  margin-top: 2rem;
-  gap: 1rem;
+  margin-top: var(--space-6);
+  gap: var(--space-4);
 }
 
 .j-actions button {
-  padding: 0.8rem 1.8rem;
-  border: 1px solid var(--border-stone);
-  background: rgba(35, 43, 40, 0.6);
-  font-family: var(--font-serif);
-  font-size: 0.78rem;
+  padding: 0.75rem var(--space-6);
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-base);
+  font-family: var(--font-heading);
+  font-size: var(--text-xs);
   text-transform: uppercase;
   letter-spacing: 0.12em;
-  border-radius: 2px;
-  color: var(--bone-ivory);
-  transition: all 0.2s ease;
+  border-radius: var(--radius-sm);
+  color: var(--color-text-main);
+  transition: all var(--transition-fast);
 }
 
+.j-actions button:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+/* 3D Altar Preview Column */
 .j-preview {
-  background: var(--bg-panel);
-  border: 1px solid var(--border-stone);
-  border-radius: 2px;
-  padding: 2rem;
-  backdrop-filter: blur(16px);
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-6);
+  box-shadow: var(--shadow-md);
 }
 
 .j-preview .j-scene {
   height: 400px;
-  background: radial-gradient(circle at center, #232b27 0%, #101413 100%);
-  border: 1px solid var(--border-subtle);
-  border-radius: 2px;
+  background: radial-gradient(circle at center, #1E2522 0%, #101413 100%);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
 }
 
 .j-caption {
-  margin-top: 1.5rem;
+  margin-top: var(--space-4);
   display: flex;
   justify-content: space-between;
   align-items: center;
 }
 
 .j-caption h3 {
-  font-size: 1.4rem;
-  color: var(--aged-champagne);
+  font-size: var(--text-xl);
+  color: var(--color-primary);
 }
 
-/* Death Certificate Print/View Document */
+/* Official Death Certificate */
 .j-paper {
-  background: #fbf7ee;
-  color: #1e1b18;
-  border: 8px double #c9a66b;
-  padding: 3.5rem 3rem;
+  background: #FCF9F2;
+  color: #1A1F1D;
+  border: 8px double #C9A66B;
+  padding: var(--space-12) var(--space-8);
   max-width: 680px;
-  margin: 2.5rem auto;
+  margin: var(--space-8) auto;
   text-align: center;
-  box-shadow: 0 15px 45px rgba(0,0,0,0.6);
+  box-shadow: var(--shadow-lg);
   position: relative;
   font-family: var(--font-editorial);
 }
 
 .j-paper small {
   display: block;
-  font-family: var(--font-serif);
-  font-size: 0.72rem;
+  font-family: var(--font-heading);
+  font-size: var(--text-xs);
   letter-spacing: 0.22em;
-  color: #705637;
-  margin-bottom: 1.5rem;
+  color: #7A5B2E;
+  margin-bottom: var(--space-4);
 }
 
 .j-paper h2 {
-  font-size: 2.4rem;
-  margin-bottom: 1.5rem;
-  color: #2b2620;
+  font-size: var(--text-3xl);
+  margin-bottom: var(--space-4);
+  color: #212624;
 }
 
 .j-paper h3 {
-  font-size: 2rem;
+  font-size: var(--text-2xl);
   font-style: italic;
-  margin: 1rem 0;
-  color: #733d43;
+  margin: var(--space-3) 0;
+  color: var(--color-danger);
 }
 
 .j-paper blockquote {
-  font-size: 1.25rem;
-  margin: 1.5rem 0;
-  color: #554e45;
+  font-size: var(--text-lg);
+  margin: var(--space-4) auto;
+  color: #4A5450;
+  max-width: 55ch;
 }
 
 .j-paper .j-seal {
-  width: 75px;
-  height: 75px;
-  border: 2px solid #c9a66b;
+  width: 72px;
+  height: 72px;
+  border: 2px solid #C9A66B;
   border-radius: 50%;
-  margin: 1.8rem auto;
+  margin: var(--space-4) auto;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: var(--font-serif);
-  font-size: 2.2rem;
-  color: #c9a66b;
+  font-family: var(--font-heading);
+  font-size: 2rem;
+  color: #C9A66B;
 }
 
 @media (max-width: 960px) {

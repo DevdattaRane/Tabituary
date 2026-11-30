@@ -1,108 +1,215 @@
-/* TABITUARY™ — Editorial Victorian Gothic Design Tokens & UI Architecture */
+/* ==========================================================================
+   TABITUARY™ — Luxury Digital DeathTech Design System
+   Typography Scale: Major Third (1.25 Ratio)
+   Spacing System: 8pt Grid (8px, 16px, 24px, 32px, 48px, 64px, 80px)
+   ========================================================================== */
+
 :root {
-  /* Official Color Palette */
-  --midnight-forest: #171C1A;
-  --weathered-stone: #303831;
-  --cemetery-ash: #62665B;
-  --aged-champagne: #D6B47C;
-  --bone-ivory: #E8E1D0;
-  --dried-burgundy: #733D43;
-  --ghostlight: #8FA8A3;
-  --candle-amber: #E7A65D;
+  /* Color Palette — WCAG AA Compliant */
+  --color-bg-base: #101413;          /* Deepest atmospheric Midnight Forest */
+  --color-bg-surface: #171D1A;       /* Standard panel / surface */
+  --color-bg-elevated: #202723;      /* Elevated cards / modals */
+  --color-bg-subtle: rgba(23, 29, 26, 0.75);
 
-  /* Surfaces & Layers */
-  --bg-deep: #0D100F;
-  --bg-panel: rgba(23, 28, 26, 0.88);
-  --bg-panel-elevated: rgba(35, 43, 40, 0.92);
-  --border-stone: rgba(98, 102, 91, 0.35);
-  --border-gold: rgba(214, 180, 124, 0.45);
-  --border-subtle: rgba(143, 168, 163, 0.18);
-  --gold-glow: rgba(214, 180, 124, 0.12);
-  --amber-glow: rgba(231, 166, 93, 0.18);
-  --ghost-glow: rgba(143, 168, 163, 0.15);
+  --color-primary: #D6B47C;          /* Aged Champagne Gold (Accent & key brand) */
+  --color-primary-hover: #E8C892;    /* Highlighted Gold */
+  --color-primary-dim: rgba(214, 180, 124, 0.12);
 
-  /* Typography */
-  --font-serif: 'Cinzel', serif;
-  --font-editorial: 'Cormorant Garamond', Georgia, serif;
-  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --color-text-main: #F4EFE6;        /* Bone Ivory (Contrast ratio > 11:1 against bg) */
+  --color-text-muted: #9EABA5;       /* Ghostlight Slate (Contrast ratio > 5.5:1) */
+  --color-text-dim: #717D77;         /* Weathered Ash */
+
+  --color-border: rgba(158, 171, 165, 0.18);
+  --color-border-hover: rgba(214, 180, 124, 0.45);
+  --color-border-active: #D6B47C;
+
+  --color-success: #52B788;
+  --color-danger: #C85A65;           /* Dried Burgundy Alert */
+  --color-danger-bg: rgba(200, 90, 101, 0.14);
+
+  /* Typography Fonts */
+  --font-heading: 'Cinzel', 'Times New Roman', serif;
+  --font-editorial: 'Cormorant Garamond', Garamond, Georgia, serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+
+  /* Type Scale — 1.25 Major Third Ratio */
+  --text-xs: 0.75rem;     /* 12px - Footers, tags, metadata */
+  --text-sm: 0.875rem;    /* 14px - Secondary labels, captions */
+  --text-base: 1rem;      /* 16px - Base body text */
+  --text-md: 1.125rem;    /* 18px - Lead paragraphs */
+  --text-lg: 1.25rem;     /* 20px - Subheadings / h5 / h6 */
+  --text-xl: 1.5625rem;   /* 25px - Section subheads / h4 */
+  --text-2xl: 1.953rem;   /* 31px - Page titles / h3 */
+  --text-3xl: 2.441rem;   /* 39px - Major headings / h2 */
+  --text-4xl: 3.052rem;   /* 49px - Hero display / h1 */
+  --text-display: clamp(2.5rem, 5vw, 4.25rem); /* Hero display */
+
+  /* Line Heights */
+  --lh-tight: 1.15;
+  --lh-heading: 1.25;
+  --lh-body: 1.65;
+
+  /* 8px Spacing System */
+  --space-1: 0.25rem;   /* 4px */
+  --space-2: 0.5rem;    /* 8px */
+  --space-3: 0.75rem;   /* 12px */
+  --space-4: 1rem;      /* 16px */
+  --space-6: 1.5rem;    /* 24px */
+  --space-8: 2rem;      /* 32px */
+  --space-12: 3rem;     /* 48px */
+  --space-16: 4rem;     /* 64px */
+  --space-20: 5rem;     /* 80px */
+
+  /* Border Radii & Elevations */
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 8px;
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.6);
+  --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.85);
+  --shadow-glow: 0 0 24px rgba(214, 180, 124, 0.15);
+
+  /* Transitions */
+  --transition-fast: 150ms cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-base: 220ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-* {
+/* Base Reset & Document Setup */
+*, *::before, *::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
 }
 
 html, body {
-  background-color: var(--midnight-forest);
-  color: var(--bone-ivory);
+  background-color: var(--color-bg-base);
+  color: var(--color-text-main);
   font-family: var(--font-body);
-  font-size: 15px;
-  line-height: 1.65;
+  font-size: 16px;
+  line-height: var(--lh-body);
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
+p, li, blockquote {
+  max-width: 68ch; /* Optimal line length 60-75ch */
+}
+
+/* Typography Hierarchy */
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-heading);
+  font-weight: 500;
+  line-height: var(--lh-heading);
+  color: var(--color-text-main);
+  letter-spacing: 0.05em;
+}
+
+h1 { font-size: var(--text-4xl); letter-spacing: 0.12em; text-transform: uppercase; }
+h2 { font-size: var(--text-3xl); letter-spacing: 0.08em; }
+h3 { font-size: var(--text-2xl); letter-spacing: 0.05em; }
+h4 { font-size: var(--text-xl); }
+h5 { font-size: var(--text-lg); }
+h6 { font-size: var(--text-base); }
+
+.editorial-italic {
+  font-family: var(--font-editorial);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+}
+
+/* Links & Buttons */
 a {
   color: inherit;
   text-decoration: none;
+  transition: color var(--transition-fast);
 }
 
 button {
-  font-family: inherit;
+  font-family: var(--font-heading);
   cursor: pointer;
   border: none;
   background: none;
   color: inherit;
-}
-
-input, select, textarea {
-  font-family: inherit;
-  color: inherit;
-}
-
-/* Typography Hierarchy: Non-uppercase expressive editorial titles */
-h1, h2, h3, h4 {
-  font-family: var(--font-editorial);
-  font-weight: 500;
-  letter-spacing: 0.02em;
-  color: var(--bone-ivory);
-}
-
-.brand-font, .monumental {
-  font-family: var(--font-serif);
+  font-size: var(--text-sm);
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 
-/* Scrollbar */
-::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
-}
-::-webkit-scrollbar-track {
-  background: var(--bg-deep);
-}
-::-webkit-scrollbar-thumb {
-  background: var(--weathered-stone);
-  border-radius: 2px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: var(--aged-champagne);
+/* Button UI Components */
+.primary, .j-primary, .biz-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: 0.75rem 1.75rem;
+  background: var(--color-primary-dim);
+  color: var(--color-primary);
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-heading);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transition: all var(--transition-base);
+  box-shadow: var(--shadow-sm);
 }
 
-/* Institutional Directory Navigation */
+.primary:hover, .j-primary:hover, .biz-cta:hover {
+  background: var(--color-primary);
+  color: var(--color-bg-base);
+  box-shadow: var(--shadow-glow);
+  transform: translateY(-1px);
+}
+
+.primary:focus-visible, .j-primary:focus-visible, .biz-cta:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: 0.75rem 1.75rem;
+  background: transparent;
+  color: var(--color-text-main);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-heading);
+  font-size: var(--text-sm);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transition: all var(--transition-base);
+}
+
+.secondary:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+  background: var(--color-primary-dim);
+  transform: translateY(-1px);
+}
+
+.secondary:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+/* Navbar / Header */
 .tabituary-header {
   position: fixed;
   top: 0;
   left: 0;
   width: 100vw;
   z-index: 100;
-  background: linear-gradient(180deg, rgba(13, 16, 15, 0.92) 0%, rgba(23, 28, 26, 0.75) 100%);
+  background: rgba(16, 20, 19, 0.88);
   backdrop-filter: blur(16px);
-  border-bottom: 1px solid var(--border-stone);
-  padding: 0.85rem 3rem;
+  border-bottom: 1px solid var(--color-border);
+  padding: 0.875rem var(--space-8);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -111,167 +218,125 @@ h1, h2, h3, h4 {
 .tabituary-brand {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  font-family: var(--font-serif);
+  gap: var(--space-3);
+  font-family: var(--font-heading);
   font-size: 1.05rem;
+  font-weight: 600;
   letter-spacing: 0.18em;
-  color: var(--aged-champagne);
+  color: var(--color-primary);
 }
 
 .tabituary-brand svg {
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
 }
 
 .tabituary-nav {
   display: flex;
   align-items: center;
-  gap: 2rem;
+  gap: var(--space-8);
 }
 
 .tabituary-nav a {
-  font-size: 0.82rem;
-  letter-spacing: 0.12em;
+  font-size: var(--text-xs);
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--cemetery-ash);
-  transition: all 0.25s ease;
-  padding: 0.35rem 0;
+  color: var(--color-text-muted);
+  padding: var(--space-1) 0;
   position: relative;
+  transition: color var(--transition-fast);
 }
 
-.tabituary-nav a:hover, .tabituary-nav a.active {
-  color: var(--bone-ivory);
+.tabituary-nav a:hover {
+  color: var(--color-text-main);
+}
+
+.tabituary-nav a.active {
+  color: var(--color-primary);
 }
 
 .tabituary-nav a.active::after {
   content: '';
   position: absolute;
-  bottom: 0;
+  bottom: -0.25rem;
   left: 0;
   width: 100%;
-  height: 1px;
-  background: var(--aged-champagne);
-  box-shadow: 0 0 8px var(--aged-champagne);
+  height: 1.5px;
+  background: var(--color-primary);
+  box-shadow: 0 0 8px var(--color-primary);
 }
 
 .tabituary-controls {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: var(--space-3);
 }
 
 .control-btn {
   padding: 0.4rem 0.75rem;
-  border: 1px solid var(--border-stone);
-  background: rgba(23, 28, 26, 0.6);
-  border-radius: 2px;
-  font-size: 0.75rem;
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-surface);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-xs);
+  letter-spacing: 0.08em;
   display: flex;
   align-items: center;
-  gap: 0.4rem;
-  color: var(--cemetery-ash);
-  transition: all 0.2s ease;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  gap: var(--space-2);
+  color: var(--color-text-muted);
+  transition: all var(--transition-fast);
 }
 
 .control-btn:hover {
-  border-color: var(--aged-champagne);
-  color: var(--bone-ivory);
+  border-color: var(--color-primary);
+  color: var(--color-text-main);
 }
 
 .control-btn.active {
-  color: var(--aged-champagne);
-  border-color: var(--aged-champagne);
-  background: rgba(214, 180, 124, 0.08);
+  color: var(--color-primary);
+  border-color: var(--color-primary);
+  background: var(--color-primary-dim);
 }
 
-/* Refined Institutional Action Links (Unslop CTAs) */
-.primary, .j-primary, .biz-cta {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-  padding: 0.85rem 2rem;
-  background: rgba(214, 180, 124, 0.1);
-  color: var(--aged-champagne);
-  font-family: var(--font-serif);
-  font-weight: 500;
-  font-size: 0.82rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  border: 1px solid var(--aged-champagne);
-  border-radius: 2px;
-  transition: all 0.25s ease;
-  cursor: pointer;
-}
-
-.primary:hover, .j-primary:hover, .biz-cta:hover {
-  background: var(--aged-champagne);
-  color: var(--midnight-forest);
-  box-shadow: 0 0 25px var(--gold-glow);
-  transform: translateY(-1px);
-}
-
-.secondary {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-  padding: 0.85rem 2rem;
-  background: transparent;
-  color: var(--bone-ivory);
-  font-family: var(--font-serif);
-  font-size: 0.82rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  border: 1px solid var(--border-stone);
-  border-radius: 2px;
-  transition: all 0.25s ease;
-}
-
-.secondary:hover {
-  border-color: var(--ghostlight);
-  color: var(--ghostlight);
-  background: rgba(143, 168, 163, 0.05);
-}
-
-/* Institutional Annotation Labels */
+/* Institutional Eyebrow Tag */
 .eyebrow {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
-  font-family: var(--font-serif);
-  font-size: 0.72rem;
+  gap: var(--space-2);
+  font-family: var(--font-heading);
+  font-size: var(--text-xs);
   letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: var(--aged-champagne);
+  color: var(--color-primary);
+  font-weight: 600;
 }
 
 .eyebrow i {
   display: inline-block;
   width: 5px;
   height: 5px;
-  background: var(--candle-amber);
+  background: #E7A65D;
   border-radius: 50%;
-  box-shadow: 0 0 6px var(--candle-amber);
+  box-shadow: 0 0 6px #E7A65D;
 }
 
 .biz-kicker {
   display: block;
-  font-family: var(--font-serif);
-  font-size: 0.72rem;
-  letter-spacing: 0.22em;
+  font-family: var(--font-heading);
+  font-size: var(--text-xs);
+  letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: var(--aged-champagne);
-  margin-bottom: 0.4rem;
+  color: var(--color-primary);
+  font-weight: 600;
+  margin-bottom: var(--space-2);
 }
 
-/* Refined Editorial Footer */
+/* Clean Footer */
 .tabituary-footer {
-  border-top: 1px solid var(--border-stone);
-  background: var(--bg-deep);
-  padding: 3.5rem 3rem 2.5rem;
-  font-size: 0.82rem;
-  color: var(--cemetery-ash);
+  border-top: 1px solid var(--color-border);
+  background: var(--color-bg-base);
+  padding: var(--space-12) var(--space-8) var(--space-8);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
   position: relative;
   z-index: 20;
 }
@@ -281,41 +346,42 @@ h1, h2, h3, h4 {
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: var(--space-6);
   text-align: center;
 }
 
 .footer-quote {
   font-family: var(--font-editorial);
-  font-size: 1.4rem;
+  font-size: var(--text-xl);
   font-style: italic;
-  color: var(--aged-champagne);
+  color: var(--color-primary);
+  max-width: none;
 }
 
 .footer-notes {
   display: flex;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 1.75rem;
-  font-size: 0.72rem;
+  gap: var(--space-6);
+  font-size: var(--text-xs);
   text-transform: uppercase;
   letter-spacing: 0.1em;
 }
 
 .footer-satire-badge {
   display: inline-block;
-  padding: 0.3rem 0.9rem;
-  border: 1px solid var(--dried-burgundy);
-  color: #cca3a8;
-  background: rgba(115, 61, 67, 0.15);
-  border-radius: 2px;
+  padding: 0.35rem 0.85rem;
+  border: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  background: var(--color-bg-surface);
+  border-radius: var(--radius-sm);
   font-size: 0.68rem;
   letter-spacing: 0.14em;
 }
 
 @media (max-width: 960px) {
   .tabituary-header {
-    padding: 0.75rem 1.5rem;
+    padding: var(--space-3) var(--space-4);
   }
   .tabituary-nav {
     display: none;

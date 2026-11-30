@@ -1,149 +1,155 @@
-/* Business & Exhibition CSS: Refined Editorial Luxury */
+/* ==========================================================================
+   TABITUARY™ — Business, Analytics & Showroom (business.css)
+   Clean Modern Editorial Luxury with 8px Spacing Grid
+   ========================================================================== */
+
 .biz {
-  max-width: 1360px;
+  max-width: 1280px;
   margin: 0 auto;
-  padding: 6.5rem 3rem 6rem;
+  padding: 6rem var(--space-6) var(--space-16);
 }
 
 .biz-head {
   text-align: center;
   max-width: 680px;
-  margin: 0 auto 3.5rem;
+  margin: 0 auto var(--space-12);
 }
 
 .biz-head h1 {
-  font-size: clamp(2.4rem, 4.5vw, 3.6rem);
-  color: var(--bone-ivory);
-  margin-bottom: 0.8rem;
+  font-size: var(--text-3xl);
+  color: var(--color-text-main);
+  margin-bottom: var(--space-2);
 }
 
 .biz-head p {
   font-family: var(--font-editorial);
-  font-size: 1.25rem;
+  font-size: var(--text-lg);
   font-style: italic;
-  color: var(--ghostlight);
+  color: var(--color-text-muted);
+  margin: 0 auto;
 }
 
-/* Coffin Showroom */
+/* 3D Coffin Atelier Showroom */
 .biz-showroom {
   display: grid;
-  grid-template-columns: 1.3fr 1fr;
-  gap: 3.5rem;
+  grid-template-columns: 1.25fr 1fr;
+  gap: var(--space-8);
   align-items: start;
 }
 
 .biz-showcase {
-  background: var(--bg-panel);
-  border: 1px solid var(--border-stone);
-  border-radius: 2px;
-  padding: 2rem;
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-6);
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
-  backdrop-filter: blur(16px);
+  gap: var(--space-4);
+  box-shadow: var(--shadow-md);
 }
 
 .biz-caption {
   display: flex;
   justify-content: space-between;
-  font-size: 0.72rem;
+  font-size: var(--text-xs);
   letter-spacing: 0.14em;
-  color: var(--aged-champagne);
+  color: var(--color-primary);
   text-transform: uppercase;
+  font-weight: 600;
 }
 
 .biz-scene {
   height: 440px;
-  background: radial-gradient(circle at center, #232b27 0%, #101413 100%);
-  border: 1px solid var(--border-subtle);
-  border-radius: 2px;
+  background: radial-gradient(circle at center, #1E2522 0%, #101413 100%);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
   overflow: hidden;
 }
 
 .biz-model h2 {
-  font-size: 1.8rem;
-  color: var(--aged-champagne);
+  font-size: var(--text-2xl);
+  color: var(--color-primary);
 }
 
 .biz-model p {
-  color: var(--cemetery-ash);
-  font-size: 0.92rem;
-  margin-top: 0.2rem;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  margin-top: var(--space-1);
 }
 
 .biz-controls {
   display: flex;
-  gap: 0.6rem;
+  gap: var(--space-2);
   flex-wrap: wrap;
 }
 
 .biz-controls button, .biz-swatch {
-  padding: 0.5rem 1rem;
-  border: 1px solid var(--border-stone);
-  background: rgba(35, 43, 40, 0.6);
-  font-size: 0.76rem;
-  letter-spacing: 0.08em;
+  padding: 0.5rem var(--space-4);
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-base);
+  font-size: var(--text-xs);
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  border-radius: 2px;
-  color: var(--bone-ivory);
-  transition: all 0.2s ease;
+  border-radius: var(--radius-sm);
+  color: var(--color-text-main);
+  transition: all var(--transition-fast);
   display: flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: var(--space-2);
 }
 
 .biz-controls button:hover, .biz-swatch:hover, .biz-swatch[aria-pressed="true"] {
-  border-color: var(--aged-champagne);
-  color: var(--aged-champagne);
-  background: rgba(214, 180, 124, 0.08);
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+  background: var(--color-primary-dim);
 }
 
-/* Service Plan Column */
+/* Service Plan Tier Selection */
 .biz-plan {
-  background: var(--bg-panel);
-  border: 1px solid var(--border-stone);
-  border-radius: 2px;
-  padding: 2.5rem;
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-8);
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
-  backdrop-filter: blur(16px);
+  gap: var(--space-6);
+  box-shadow: var(--shadow-md);
 }
 
 .biz-tabs {
   display: flex;
-  border: 1px solid var(--border-stone);
-  border-radius: 2px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
   overflow: hidden;
 }
 
 .biz-tabs button {
   flex: 1;
-  padding: 0.65rem;
-  font-size: 0.78rem;
-  letter-spacing: 0.1em;
+  padding: 0.625rem;
+  font-size: var(--text-xs);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  background: var(--midnight-forest);
-  color: var(--cemetery-ash);
-  transition: all 0.2s ease;
+  background: var(--color-bg-base);
+  color: var(--color-text-dim);
+  transition: all var(--transition-fast);
 }
 
 .biz-tabs button[aria-pressed="true"] {
-  background: rgba(214, 180, 124, 0.12);
-  color: var(--aged-champagne);
+  background: var(--color-primary-dim);
+  color: var(--color-primary);
   font-weight: 600;
-  border-bottom: 2px solid var(--aged-champagne);
+  border-bottom: 2px solid var(--color-primary);
 }
 
 .biz-price {
-  font-size: 2.8rem;
+  font-size: var(--text-3xl);
   font-family: var(--font-editorial);
-  color: var(--bone-ivory);
+  color: var(--color-text-main);
 }
 
 .biz-price small {
-  font-size: 1rem;
-  color: var(--cemetery-ash);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
   font-family: var(--font-body);
 }
 
@@ -151,179 +157,180 @@
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
-  font-size: 0.92rem;
-  color: var(--bone-ivory);
+  gap: var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--color-text-main);
 }
 
 .biz-plan ul li::before {
   content: '✦ ';
-  color: var(--aged-champagne);
+  color: var(--color-primary);
 }
 
 details {
-  border: 1px solid var(--border-stone);
-  border-radius: 2px;
-  padding: 0.75rem 1rem;
-  background: rgba(13, 16, 15, 0.5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-bg-base);
 }
 
 summary {
   cursor: pointer;
-  font-size: 0.82rem;
-  letter-spacing: 0.08em;
+  font-size: var(--text-xs);
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--aged-champagne);
+  color: var(--color-primary);
+  font-weight: 600;
 }
 
 .biz-extras {
-  margin-top: 1rem;
+  margin-top: var(--space-3);
   display: flex;
   flex-direction: column;
-  gap: 0.65rem;
+  gap: var(--space-2);
 }
 
 .biz-extras label {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 0.85rem;
+  font-size: var(--text-sm);
   cursor: pointer;
-  color: var(--bone-ivory);
+  color: var(--color-text-main);
 }
 
 .biz-total {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding-top: 1.25rem;
-  border-top: 1px solid var(--border-stone);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
 }
 
 .biz-total b {
   font-family: var(--font-editorial);
-  font-size: 1.8rem;
-  color: var(--aged-champagne);
+  font-size: var(--text-2xl);
+  color: var(--color-primary);
 }
 
-/* Grief Analytics */
+/* Grief Analytics Reports */
 .biz-filter {
   display: flex;
-  gap: 2rem;
+  gap: var(--space-6);
   justify-content: center;
-  margin-bottom: 2rem;
+  margin-bottom: var(--space-6);
 }
 
 .biz-filter label {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
-  font-size: 0.82rem;
-  letter-spacing: 0.06em;
+  gap: var(--space-2);
+  font-size: var(--text-xs);
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--cemetery-ash);
+  color: var(--color-text-muted);
 }
 
 .biz-filter select {
-  background: var(--bg-panel);
-  border: 1px solid var(--border-stone);
-  padding: 0.4rem 0.85rem;
-  border-radius: 2px;
-  color: var(--bone-ivory);
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border);
+  padding: 0.4rem var(--space-3);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-main);
 }
 
 .biz-sectionlabel {
   text-align: center;
-  font-family: var(--font-serif);
-  font-size: 0.72rem;
-  letter-spacing: 0.22em;
+  font-family: var(--font-heading);
+  font-size: var(--text-xs);
+  letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: var(--aged-champagne);
-  margin-bottom: 2rem;
+  color: var(--color-primary);
+  margin-bottom: var(--space-6);
 }
 
 .biz-metrics {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 1.5rem;
-  margin-bottom: 3.5rem;
+  gap: var(--space-4);
+  margin-bottom: var(--space-8);
 }
 
 .biz-metrics div {
-  background: var(--bg-panel);
-  border: 1px solid var(--border-stone);
-  padding: 1.6rem;
-  border-radius: 2px;
-  backdrop-filter: blur(16px);
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border);
+  padding: var(--space-6);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
 }
 
 .biz-metrics dt {
-  font-family: var(--font-serif);
-  font-size: 0.72rem;
+  font-family: var(--font-heading);
+  font-size: var(--text-xs);
   text-transform: uppercase;
-  letter-spacing: 0.16em;
-  color: var(--cemetery-ash);
-  margin-bottom: 0.5rem;
+  letter-spacing: 0.14em;
+  color: var(--color-text-muted);
+  margin-bottom: var(--space-1);
 }
 
 .biz-metrics dd {
   font-family: var(--font-editorial);
-  font-size: 2.4rem;
-  color: var(--bone-ivory);
+  font-size: var(--text-3xl);
+  color: var(--color-text-main);
 }
 
 .biz-chartgrid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 2rem;
-  margin-bottom: 3rem;
+  gap: var(--space-6);
+  margin-bottom: var(--space-8);
 }
 
 .biz-chart {
-  background: var(--bg-panel);
-  border: 1px solid var(--border-stone);
-  padding: 2.2rem;
-  border-radius: 2px;
-  backdrop-filter: blur(16px);
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border);
+  padding: var(--space-6);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
 }
 
 .biz-chart h2 {
-  font-size: 1.4rem;
-  margin-bottom: 1.5rem;
-  color: var(--bone-ivory);
+  font-size: var(--text-lg);
+  margin-bottom: var(--space-4);
+  color: var(--color-text-main);
 }
 
 .biz-sub {
-  font-size: 1.8rem;
-  margin: 3.5rem 0 1.5rem;
+  font-size: var(--text-2xl);
+  margin: var(--space-8) 0 var(--space-4);
   text-align: center;
 }
 
-/* Charts & Plots */
+/* Charts & Bars */
 .biz-bars {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: var(--space-3);
 }
 
 .biz-bars div div {
   display: flex;
   justify-content: space-between;
-  font-size: 0.82rem;
-  margin-bottom: 0.25rem;
+  font-size: var(--text-xs);
+  margin-bottom: var(--space-1);
 }
 
 .biz-bars i {
   display: block;
   height: 5px;
-  border-radius: 2px;
-  transition: width 0.5s ease;
+  border-radius: var(--radius-sm);
+  transition: width 0.4s ease;
 }
 
 .biz-donutwrap {
   display: flex;
   align-items: center;
-  gap: 2.5rem;
+  gap: var(--space-6);
 }
 
 .biz-donut {
@@ -342,7 +349,7 @@ summary {
   position: absolute;
   width: 90px;
   height: 90px;
-  background: var(--midnight-forest);
+  background: var(--color-bg-surface);
   border-radius: 50%;
 }
 
@@ -350,22 +357,22 @@ summary {
   position: relative;
   z-index: 2;
   font-family: var(--font-editorial);
-  font-size: 1.6rem;
-  color: var(--bone-ivory);
+  font-size: var(--text-2xl);
+  color: var(--color-text-main);
 }
 
 .biz-legend {
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 0.55rem;
-  font-size: 0.82rem;
+  gap: var(--space-2);
+  font-size: var(--text-xs);
 }
 
 .biz-legend li {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: var(--space-2);
 }
 
 .biz-legend i {
@@ -386,9 +393,9 @@ summary {
 }
 
 .biz-plotread {
-  font-size: 0.82rem;
-  color: var(--aged-champagne);
-  margin-bottom: 0.6rem;
+  font-size: var(--text-xs);
+  color: var(--color-primary);
+  margin-bottom: var(--space-2);
 }
 
 .biz-points {
@@ -406,12 +413,12 @@ summary {
   height: 10px;
   margin-left: -5px;
   margin-top: -5px;
-  background: var(--aged-champagne);
-  border: 2px solid var(--midnight-forest);
+  background: var(--color-primary);
+  border: 2px solid var(--color-bg-base);
   border-radius: 50%;
   pointer-events: auto;
   cursor: pointer;
-  transition: transform 0.2s;
+  transition: transform var(--transition-fast);
 }
 
 .biz-points button:hover {
@@ -421,79 +428,86 @@ summary {
 .biz-axis {
   display: flex;
   justify-content: space-between;
-  font-size: 0.72rem;
-  color: var(--cemetery-ash);
-  margin-top: 0.5rem;
+  font-size: var(--text-xs);
+  color: var(--color-text-dim);
+  margin-top: var(--space-2);
 }
 
-/* Investor Relations Table */
+/* Competitive Landscape Table */
 .biz-landscape table {
   width: 100%;
   border-collapse: collapse;
-  margin: 1.5rem 0;
-  font-size: 0.85rem;
+  margin: var(--space-4) 0;
+  font-size: var(--text-sm);
 }
 
 .biz-landscape th, .biz-landscape td {
-  padding: 0.85rem;
+  padding: 0.75rem var(--space-3);
   text-align: left;
-  border-bottom: 1px solid var(--border-stone);
+  border-bottom: 1px solid var(--color-border);
 }
 
 .biz-landscape th {
-  color: var(--cemetery-ash);
+  color: var(--color-text-muted);
   font-weight: 500;
-  font-family: var(--font-serif);
-  font-size: 0.75rem;
-  letter-spacing: 0.08em;
+  font-family: var(--font-heading);
+  font-size: var(--text-xs);
+  letter-spacing: 0.1em;
 }
 
+/* Investment Simulator */
 .biz-simulator {
-  background: var(--bg-panel);
-  border: 1px solid var(--border-gold);
-  border-radius: 2px;
-  padding: 3rem;
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-8);
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 3.5rem;
+  gap: var(--space-8);
   align-items: center;
-  margin-top: 3.5rem;
-  backdrop-filter: blur(16px);
+  margin-top: var(--space-8);
+  box-shadow: var(--shadow-md);
 }
 
 .biz-simulator select {
   width: 100%;
-  background: var(--midnight-forest);
-  border: 1px solid var(--border-stone);
-  padding: 0.75rem;
-  border-radius: 2px;
-  margin: 0.5rem 0 1.5rem;
-  font-size: 0.95rem;
-  color: var(--bone-ivory);
+  background: var(--color-bg-base);
+  border: 1px solid var(--color-border);
+  padding: 0.75rem var(--space-3);
+  border-radius: var(--radius-sm);
+  margin: var(--space-2) 0 var(--space-4);
+  font-size: var(--text-base);
+  color: var(--color-text-main);
+  transition: border-color var(--transition-fast);
+}
+
+.biz-simulator select:focus {
+  border-color: var(--color-primary);
+  outline: none;
 }
 
 .biz-receipt {
   grid-column: 1 / -1;
-  background: rgba(35, 43, 40, 0.95);
-  border: 1px solid var(--aged-champagne);
-  padding: 2.2rem;
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-primary);
+  padding: var(--space-6);
   display: flex;
   align-items: center;
-  gap: 2rem;
-  border-radius: 2px;
+  gap: var(--space-6);
+  border-radius: var(--radius-sm);
 }
 
 .biz-seal {
-  width: 60px;
-  height: 60px;
+  width: 56px;
+  height: 56px;
   border-radius: 50%;
-  border: 2px solid var(--aged-champagne);
+  border: 2px solid var(--color-primary);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: var(--font-serif);
-  font-size: 1.8rem;
-  color: var(--aged-champagne);
+  font-family: var(--font-heading);
+  font-size: var(--text-2xl);
+  color: var(--color-primary);
 }
 
 @media (max-width: 960px) {
